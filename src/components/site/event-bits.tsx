@@ -6,13 +6,15 @@ import { clock, day, dayKey, shortRange, weekday } from "@/lib/time";
 
 export const StatusPlate = ({ e }: { e: Pick<PublicEvent, "status"> }) => <span className="plate plate-sm" style={{ background: { open: "#FFB81F", live: "#3FBDB4", cancelled: "#FFD2C4" }[e.status as string] ?? "#fff" }}>{STATUS_LABEL[e.status]}</span>;
 
-/** The event rows from "Warm up before March". */
+/** One line for each event on the homepage: when, what and the button that gets you in. */
 export function EventRow({ e }: { e: PublicEvent }) {
+  const a = mainAction(e), name = e.type === "house" ? "Hacker House" : e.title;
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] items-center gap-x-8 gap-y-3 border-t-[5px] border-marigold py-[30px]">
+    <div className="grid grid-cols-[1fr_auto] items-center gap-x-8 gap-y-2 border-t-[5px] border-marigold py-4 lg:grid-cols-[210px_1fr_1.25fr_190px]">
       <div className="pop"><NumberPlate>{shortRange(e.startsAt, e.endsAt).replace(/ \d{4}$/, "").toUpperCase()}</NumberPlate></div>
-      <h3 className="text-[42px] leading-[1.05] text-marigold"><Link href={`/events/${e.slug}`} className="no-underline hover:underline">{e.type === "house" ? "Hacker House" : e.title}</Link></h3>
-      <p className="text-[20px]">{e.tagline}</p>
+      <h3 className="col-span-2 row-start-2 text-[clamp(30px,2.8vw,40px)] leading-[1.05] text-marigold lg:col-span-1 lg:row-start-auto"><Link href={`/events/${e.slug}`} className="no-underline hover:underline">{name}</Link></h3>
+      <p className="col-span-2 row-start-3 text-[19px] leading-[1.35] text-pretty lg:col-span-1 lg:row-start-auto">{e.tagline}</p>
+      <Link href={a.href ?? `/events/${e.slug}`} className="btn btn-sm whitespace-nowrap col-start-2 row-start-1 lg:col-start-auto lg:row-start-auto">{a.href ? a.label : "See the plan"}<span className="sr-only">: {name}</span></Link>
     </div>
   );
 }

@@ -74,6 +74,9 @@ These cost money, affect people's privacy or make a promise in public. The build
 | Every email is written to a table in the same transaction as the change it describes, then sent | An email can never describe something that did not happen, and nothing is sent twice. | Medium |
 | Rate limits live in Postgres unless Upstash is configured | One less service. | Easy |
 | Error reports go out from the server only | Keeps the browser download small. | Easy |
+| The homepage goes hero, skyline, events, then the rest, with tighter spacing than the inner pages | The owner asked for it on 24 December 2026. Visitors reach the events in two screens instead of ten. | Easy |
+| On a phone, the city signs and the three crown cards are strips you swipe | Shorter page, and the next card peeks in to show there is more. | Easy |
+| The ball that rolls along the bottom starts on the truck and is served by its two roof paddles. It follows the scroll. | Nobody has to wait for it, and it takes no extra scrolling. With reduced motion it stays still. | Easy |
 | The night sky is a still SVG file, and the metro train is its own small layer over it | Faster first paint. With the train inside the picture, the browser redrew the whole skyline for every frame. | Easy |
 
 Measured on 23 December 2026 on the production build, in Chrome imitating a phone four times slower than a laptop on 1.6 Mbps: main content in 1.0 to 1.6 seconds, no layout shift, taps answered in 152 ms or less. This is a simulation. Check a real mid-range phone before launch.

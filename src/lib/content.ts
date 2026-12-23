@@ -21,6 +21,8 @@ export const HOUSE_SCHEDULE = [
   { day: "Sunday", offset: 2, items: [["11:00", "Code freeze. No late line calls"], ["12:00", "Judging at your table"], ["15:00", "Demo night: eight teams, four minutes each"], ["17:00", "Awards"]] },
 ] as const;
 
+/** Shown at the very bottom of every public page. Leave x empty to hide it. */
+export const CREDITS = { with: "https://aurixys.com", builder: "Vishal Shivaji Patil", linkedin: "https://www.linkedin.com/in/vishal-shivaji-patil-2b3652244/", x: "" };
 export const CITIES = [["Delhi", "दिल्ली"], ["Gurgaon", "गुड़गांव"], ["Jaipur", "जयपुर"], ["Ahmedabad", "अहमदाबाद"], ["Mumbai", "मुंबई"], ["Pune", "पुणे"], ["Bengaluru", "बेंगलुरु"], ["Chennai", "चेन्नई"]] as const;
 
 export const PITCH = {

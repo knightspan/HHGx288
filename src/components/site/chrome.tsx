@@ -1,9 +1,10 @@
 import Link from "@/components/ui/link";
 import type { ReactNode } from "react";
-import { C, HHLockup, NightSky, PatternBand, PickleballSun, Two88Logo } from "../art";
+import { AurixysName, C, HHLockup, NightSky, PatternBand, PickleballSun, Two88Logo } from "../art";
 import { Motion, RollingBall } from "../art/motion";
 import { getActor } from "@/lib/server";
 import { isAnyStaff } from "@/lib/actor";
+import { CREDITS } from "@/lib/content";
 import { isProduction } from "@/lib/env";
 
 const NAV = [["/events", "Events"], ["/venue", "Venue"], ["/partners", "Partners"], ["/faq", "FAQ"]] as const;
@@ -22,10 +23,17 @@ export function SiteFooter() {
   const links = [["/events", "Events"], ["/venue", "Venue"], ["/partners", "Partner with us"], ["/builders", "Builders"], ["/playbook", "How we run events"], ["/about", "About"], ["/faq", "FAQ"], ["/me", "My pass"], ["/code-of-conduct", "Code of conduct"], ["/privacy", "Privacy"], ["/terms", "Terms"], ["/refunds", "Refunds"], ...(isProduction ? [] : [["/dev", "Dev tools"]])] as const;
   return (
     <footer className="bg-vermilion text-white">
-      <div className="wrap flex flex-wrap items-center gap-x-9 gap-y-3.5 pt-7 pb-14 font-bold">
+      <div className="wrap flex flex-wrap items-center gap-x-9 gap-y-2 py-6 font-bold">
         <div className="mr-auto flex items-center gap-4"><HHLockup crownColour={C.night} /><span aria-hidden="true" className="text-2xl leading-none">×</span><Two88Logo width="clamp(68px,6vw,84px)" sizes="84px" /></div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6">{links.map(([href, label]) => <Link key={href} href={href} className="py-2.5 text-white underline underline-offset-4">{label}</Link>)}</nav>
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-5 text-[17px]">{links.map(([href, label]) => <Link key={href} href={href} className="py-2.5 text-white underline underline-offset-4">{label}</Link>)}</nav>
       </div>
+      <div className="bg-[#08090b] text-[#d4d4d6]"><div className="wrap flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pt-8 pb-16">
+        <div className="w-full max-w-[660px]"><p className="mb-4 text-[18px]">A collaboration with</p>
+          <a href={CREDITS.with} target="_blank" rel="noopener noreferrer" className="block"><AurixysName className="w-full" /><span className="sr-only"> (opens in a new tab)</span></a></div>
+        <div><p className="text-[18px]">Website built by</p><p className="text-[22px] font-bold text-white">{CREDITS.builder}</p>
+          <p className="flex gap-x-6">{([["LinkedIn", CREDITS.linkedin], ["X", CREDITS.x]] as const).filter(([, href]) => href).map(([label, href]) => (
+            <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center font-bold text-white underline underline-offset-4">{label}<span className="sr-only"> profile of {CREDITS.builder} (opens in a new tab)</span></a>))}</p></div>
+      </div></div>
     </footer>
   );
 }

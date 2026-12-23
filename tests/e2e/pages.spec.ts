@@ -18,3 +18,15 @@ test("the homepage shows everything without JavaScript, and works from the keybo
   await c.close();
   await open(page, "/"); await page.keyboard.press("Tab"); await expect(page.locator(":focus")).toHaveText(/skip/i);
 });
+test("scrolling pulls the paddles out of the truck and serves the ball down the page", async ({ browser }) => {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" }), page = await c.newPage(); await open(page, "/");
+  const paddles = page.locator(".roof-paddle"), ball = page.locator("[data-ball]"), tops = () => paddles.evaluateAll((p) => p.map((x) => x.getBoundingClientRect().top + scrollY)), middle = () => ball.evaluate((b) => { const r = b.getBoundingClientRect(); return r.top + r.height / 2; });
+  await expect(paddles).toHaveCount(2); await expect(ball).toHaveCSS("opacity", "0"); const before = await tops();
+  await page.evaluate(() => scrollTo({ top: 210, behavior: "instant" })); await expect(ball).toHaveCSS("opacity", "1");
+  await expect(async () => { const now = await tops(); expect(now[0]).toBeLessThan(before[0]! - 20); expect(now[1]).toBeLessThan(before[1]! - 20); }).toPass(); expect(await middle()).toBeLessThan(600);
+  await page.evaluate(() => scrollTo({ top: 1400, behavior: "instant" })); await expect(async () => expect(await middle()).toBeGreaterThan(800)).toPass();
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await expect(ball).toHaveCSS("opacity", "0"); await expect(async () => expect(Math.abs((await tops())[0]! - before[0]!)).toBeLessThan(2)).toPass();
+  await c.close();
+  const calm = await browser.newContext({ reducedMotion: "reduce" }), still = await calm.newPage(); await open(still, "/"); await still.evaluate(() => scrollTo(0, 300));
+  await expect(still.locator(".roof-paddle").first()).not.toHaveAttribute("transform", /./); await calm.close();
+});
