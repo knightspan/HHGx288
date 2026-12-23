@@ -12,6 +12,7 @@ test("a visitor saves a place without an account, gets a QR, and is checked in w
   await expect(page).toHaveURL(new RegExp(`/me/${MEETUP}`));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/You are in/);
   await expect(page.getByRole("img", { name: /QR/i })).toBeVisible();
+  await expect(page.locator("[data-rail]"), "nothing may cross the QR").toBeHidden();
 
   /* The email link works on another device, with no sign-in. */
   const m = await mail(me.email, "rsvp_confirmed"); expect(m.subject).toContain("Builder meetup");

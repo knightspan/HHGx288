@@ -96,3 +96,5 @@
 @keyframes nav-wait { from { transform: scaleX(.04); } to { transform: scaleX(.92); } }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media print { .no-print { display: none !important; } }
+/* The rolling ball and its line must never cross a QR code that somebody is trying to scan. */
+body:has([data-pass]) [data-rail] { display: none; }

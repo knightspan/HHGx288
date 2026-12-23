@@ -79,7 +79,7 @@ export function RollingBall({ children, serve }: { children?: React.ReactNode; s
     return () => { cancelAnimationFrame(frame); removeEventListener("scroll", again); removeEventListener("resize", again); };
   }, [serve]);
   return (
-    <div ref={rail} aria-hidden="true" className="no-print pointer-events-none fixed inset-x-0 bottom-0 z-[9] h-[7px] bg-ink">
+    <div ref={rail} data-rail aria-hidden="true" className="no-print pointer-events-none fixed inset-x-0 bottom-0 z-[9] h-[7px] bg-ink">
       {serve ? WORDS.map(([word, , colour]) => <span key={word} data-word className="display absolute bottom-[5px] left-0 text-[34px] leading-none opacity-0" style={{ color: colour, textShadow: "2px 2px 0 #0a0c2a,-2px 2px 0 #0a0c2a,2px -2px 0 #0a0c2a,-2px -2px 0 #0a0c2a,4px 4px 0 #0a0c2a" }}>{word}</span>) : null}
       <div data-ball className="absolute bottom-[5px] left-0 h-[46px] w-[46px]">{children}</div>
     </div>
