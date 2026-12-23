@@ -23,6 +23,16 @@ export async function saveLogistics(actor: Actor, eventId: string, v: LogisticsI
   });
 }
 
+/** What a crew needs when somebody is unwell. Organisers of that event only, and every look is logged. */
+export async function emergencyDetails(actor: Actor, eventId: string, profileId: string) {
+  mustBeStaff(actor, eventId);
+  return asSystem(async (tx) => {
+    const [l] = await tx.select({ contact: logistics.emergencyContact, allergies: logistics.allergies, access: logistics.accessNeeds }).from(logistics).where(and(eq(logistics.eventId, eventId), eq(logistics.profileId, profileId)));
+    await audit(tx, actor, "emergency.viewed", { eventId, subject: profileId });
+    return l ?? null;
+  });
+}
+
 /** Organisers place people by hand. The database stops a room from being overfilled. */
 export async function assignBed(actor: Actor, eventId: string, profileId: string, roomId: string | null) {
   mustBeStaff(actor, eventId);

@@ -66,7 +66,7 @@ export async function declareConflict(actor: Actor, eventId: string, projectId: 
     const removed = await tx.delete(judgeAssignments).where(and(eq(judgeAssignments.judgeId, me), eq(judgeAssignments.projectId, projectId))).returning();
     if (removed.length) {
       const e = await lockEvent(tx, eventId);
-      const js = await tx.select({ id: eventRoles.profileId }).from(eventRoles).where(and(eq(eventRoles.eventId, eventId), eq(eventRoles.role, "judge")));
+      const js = await tx.select({ id: eventRoles.profileId }).from(eventRoles).where(and(eq(eventRoles.eventId, eventId), eq(eventRoles.role, "judge"))).orderBy(eventRoles.createdAt);
       const plan = assignJudges([projectId], js.map((j) => j.id), e.settings.judgesPerProject, await tx.select().from(judgeConflicts).where(eq(judgeConflicts.projectId, projectId)), await tx.select().from(judgeAssignments).where(eq(judgeAssignments.eventId, eventId)));
       if (plan.added.length) await tx.insert(judgeAssignments).values(plan.added.map((a) => ({ eventId, ...a })));
     }
@@ -85,7 +85,7 @@ export async function standings(actor: Actor, eventId: string) {
     return {
       criteria, assigned: assigned.length, done: assigned.filter((a) => a.submittedAt).length,
       projects: ps.map((x) => ({ ...x.p, team: x.team, table: x.table, judges: assigned.filter((a) => a.projectId === x.p.id).length, rank: ranked.find((r) => r.projectId === x.p.id) ?? null }))
-        .sort((a, b) => (a.rank?.adjustedRank ?? 999) - (b.rank?.adjustedRank ?? 999)),
+        .sort((a, b) => (a.rank?.adjustedRank ?? 999) - (b.rank?.adjustedRank ?? 999) || (a.rank?.rawRank ?? 999) - (b.rank?.rawRank ?? 999) || (a.table ?? 999) - (b.table ?? 999)), // Ties go by table number, so the list never reshuffles.
     };
   });
 }

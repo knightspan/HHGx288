@@ -15,7 +15,8 @@ export const TRANSITIONS: Record<ApplicationStatus, readonly ApplicationStatus[]
   expired: [],
   withdrawn: [],
   checked_in: [],
-  no_show: [],
+  /* Only to put right a door mistake. */
+  no_show: ["checked_in"],
   cancelled: [],
 };
 

@@ -1,8 +1,10 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { asActor, asSystem } from "../../db/client";
 import { applications, checkInConflicts, checkIns, events, mealChecks, meals, registrations, tickets } from "../../db/schema";
-import { type Actor, isStaff, mustHaveRole } from "../actor";
+import { type Actor, isStaff, mustBeStaff, mustHaveRole } from "../actor";
+import { UserError } from "../errors";
 import { moveApplication } from "./applications";
+import { audit } from "./audit";
 import { lockEvent } from "./registrations";
 
 export interface DoorPerson { ticketId: string; codeHash: string; name: string; kind: string; checkedInAt: string | null }
@@ -73,5 +75,19 @@ export async function closeAttendance(eventId: string): Promise<number> {
       if (a) await moveApplication(tx, a.id, "no_show", null, "did not check in");
     }
     return missing.length;
+  });
+}
+
+/** The door missed somebody who was there. Puts their record, their deposit and their certificate right. */
+export async function correctAttendance(actor: Actor, eventId: string, registrationId: string) {
+  mustBeStaff(actor, eventId);
+  await asSystem(async (tx) => {
+    await lockEvent(tx, eventId);
+    const [r] = await tx.update(registrations).set({ status: "checked_in", updatedAt: new Date() }).where(and(eq(registrations.id, registrationId), eq(registrations.eventId, eventId), eq(registrations.status, "no_show"))).returning();
+    if (!r) throw new UserError("Only somebody marked as missed can be corrected.");
+    await tx.execute(sql`update profiles set no_show_count = greatest(no_show_count - 1, 0) where id = ${r.profileId}`);
+    const [a] = await tx.select().from(applications).where(and(eq(applications.eventId, eventId), eq(applications.profileId, r.profileId), eq(applications.status, "no_show")));
+    if (a) await moveApplication(tx, a.id, "checked_in", actor, "attendance corrected");
+    await audit(tx, actor, "attendance.corrected", { eventId, subject: r.profileId });
   });
 }

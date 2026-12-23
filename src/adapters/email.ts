@@ -23,7 +23,7 @@ export async function sendEmail(m: OutgoingEmail): Promise<SendResult> {
     const { Resend } = await import("resend");
     const { html, text } = await renderEmail(m);
     const { data, error } = await new Resend(env.RESEND_API_KEY).emails.send({
-      from: env.EMAIL_FROM, to: m.to, subject: m.subject, html, text,
+      from: env.EMAIL_FROM, replyTo: env.EMAIL_REPLY_TO, to: m.to, subject: m.subject, html, text,
       headers: m.unsubscribeUrl ? { "List-Unsubscribe": `<${m.unsubscribeUrl.replace("/unsubscribe?", "/api/unsubscribe?")}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : undefined,
     }, { idempotencyKey: m.id });
     return error ? { ok: false, error: error.message } : { ok: true, captured: false, id: data?.id ?? null };

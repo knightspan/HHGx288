@@ -11,6 +11,7 @@ const schema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: optional, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: optional, SUPABASE_SECRET_KEY: optional,
   RESEND_API_KEY: optional, RESEND_WEBHOOK_SECRET: optional,
   EMAIL_FROM: z.string().default("Hacker House Gurgaon <hello@example.com>"),
+  EMAIL_REPLY_TO: optional,
   EMAIL_MODE: z.enum(["capture", "live"]).default("capture"),
   RAZORPAY_KEY_ID: optional, RAZORPAY_KEY_SECRET: optional, RAZORPAY_WEBHOOK_SECRET: optional,
   ALLOW_LIVE_PAYMENTS: optional,

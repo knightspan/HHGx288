@@ -167,14 +167,23 @@ export async function markGuardianConsent(actor: Actor, eventId: string, registr
     await audit(tx, actor, "guardian_consent.received", { eventId, subject: registrationId });
   });
 }
-export async function pickDemo(actor: Actor, eventId: string, proposalId: string, slot: number | null) {
+/** Gives a guest a demo slot and tells them by email. Returns the name of anybody who lost that slot, so an organiser can call them. */
+export async function pickDemo(actor: Actor, eventId: string, proposalId: string, slot: number | null): Promise<string | null> {
   mustBeStaff(actor, eventId);
-  await asSystem(async (tx) => {
+  return asSystem(async (tx) => {
     const e = await lockEvent(tx, eventId);
     if (slot !== null && (slot < 1 || slot > e.settings.demoSlots)) throw new UserError(`Choose a slot from 1 to ${e.settings.demoSlots}.`);
-    if (slot !== null) await tx.update(demoProposals).set({ slot: null, status: "proposed" }).where(and(eq(demoProposals.eventId, eventId), eq(demoProposals.slot, slot)));
-    await tx.update(demoProposals).set({ slot, status: slot ? "picked" : "proposed" }).where(and(eq(demoProposals.id, proposalId), eq(demoProposals.eventId, eventId)));
+    const [d] = await tx.select().from(demoProposals).where(and(eq(demoProposals.id, proposalId), eq(demoProposals.eventId, eventId)));
+    if (!d) throw new NotAllowed();
+    if (d.slot === slot) return null;
+    const [r] = await tx.select({ status: registrations.status }).from(registrations).where(and(eq(registrations.eventId, eventId), eq(registrations.profileId, d.profileId)));
+    if (slot && !["confirmed", "checked_in"].includes(r?.status ?? "")) throw new UserError("They do not have a place at this event yet.");
+    const [out] = slot === null ? [d] : await tx.update(demoProposals).set({ slot: null, status: "proposed" }).where(and(eq(demoProposals.eventId, eventId), eq(demoProposals.slot, slot))).returning();
+    await tx.update(demoProposals).set({ slot, status: slot ? "picked" : "proposed" }).where(eq(demoProposals.id, d.id));
+    if (slot) await mailPerson(tx, e, d.profileId, "demo_picked", { vars: { title: d.title, slot: String(slot) } });
     await audit(tx, actor, "demo.slot", { eventId, subject: proposalId, detail: { slot } });
+    if (!out) return null;
+    return (await tx.select({ name: profiles.name }).from(profiles).where(eq(profiles.id, out.profileId)))[0]?.name ?? null;
   });
 }
 export const waitlistPosition = async (tx: Tx, r: typeof registrations.$inferSelect) =>

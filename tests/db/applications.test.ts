@@ -1,12 +1,12 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { signFake } from "@/adapters/payments";
 import { asActor, asSystem } from "@/db/client";
-import { applicationReviews, applications, payments, refunds, tickets, webhookEvents } from "@/db/schema";
+import { applicationReviews, applications, auditLog, payments, profiles, refunds, tickets, webhookEvents } from "@/db/schema";
 import { assignReviewers, confirmFree, decide, expireSeats, leaveEvent, moveApplication, setWaiver, submitReview } from "@/lib/services/applications";
-import { doorData, syncScans } from "@/lib/services/checkin";
+import { closeAttendance, correctAttendance, doorData, syncScans } from "@/lib/services/checkin";
 import { handlePaymentWebhook, refundBatch, refundsDue, startDeposit } from "@/lib/services/payments";
-import { appRow, applyAs, makeEvent, person } from "./helpers";
+import { appRow, applyAs, makeEvent, person, regOf } from "./helpers";
 
 const paidBody = (orderId: string, amount = 50_000) => JSON.stringify({ event: "payment.captured", payload: { payment: { entity: { id: `pay_${orderId}`, order_id: orderId, amount } } } });
 const evt = () => `evt_${crypto.randomUUID()}`;
@@ -115,11 +115,39 @@ describe("seats and deposits", () => {
     expect((await appRow(a.id)).status).toBe("expired");
     expect((await asSystem((tx) => tx.select().from(payments).where(eq(payments.orderId, order.orderId))))[0]!.status).toBe("refund_due");
   });
+  it("lets an organiser take back an offer, and nobody else", async () => {
+    const { e, org, a } = await accepted(1);
+    const b = await applyAs(await person("Next"), e.id); await assignReviewers(org, e.id); await decide(org, e.id, [b.id], "waitlisted");
+    await expect(leaveEvent(await person("Stranger"), a.id)).rejects.toThrow();
+    await leaveEvent(org, a.id);
+    expect((await appRow(a.id)).status).toBe("withdrawn");
+    expect((await appRow(b.id)).status).toBe("accepted");
+  });
   it("confirms with a waiver, and cancelling frees the seat", async () => {
     const { e, org, p, a } = await accepted(1);
     await expect(confirmFree(p, a.id)).rejects.toThrow("deposit first");
     await setWaiver(org, e.id, a.id, true); await confirmFree(p, a.id);
     expect((await appRow(a.id)).status).toBe("confirmed");
     await leaveEvent(p, a.id); expect((await appRow(a.id)).status).toBe("cancelled");
+  });
+});
+
+describe("putting attendance right", () => {
+  it("gives back the deposit and the clean record of somebody the door missed", async () => {
+    const { e, org, p, a, revs } = await accepted(1);
+    const order = await startDeposit(p, a.id); const body = paidBody(order.orderId); await handlePaymentWebhook(body, signFake(body), evt());
+    await closeAttendance(e.id);
+    expect((await appRow(a.id)).status).toBe("no_show");
+    expect(await refundsDue(e.id)).toHaveLength(0);
+    const reg = (await regOf(e.id, p))!;
+    await expect(correctAttendance(revs[0]!, e.id, reg.id)).rejects.toThrow();
+    await correctAttendance(org, e.id, reg.id);
+    expect((await appRow(a.id)).status).toBe("checked_in");
+    expect((await regOf(e.id, p))!.status).toBe("checked_in");
+    expect(await refundsDue(e.id)).toHaveLength(1);
+    const [me] = await asSystem((tx) => tx.select().from(profiles).where(eq(profiles.id, p.profileId!)));
+    expect(me!.noShowCount).toBe(0);
+    await expect(correctAttendance(org, e.id, reg.id)).rejects.toThrow("marked as missed");
+    expect(await asSystem((tx) => tx.select().from(auditLog).where(and(eq(auditLog.eventId, e.id), eq(auditLog.action, "attendance.corrected"))))).toHaveLength(1);
   });
 });

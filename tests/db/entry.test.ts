@@ -1,10 +1,10 @@
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { asSystem } from "@/db/client";
-import { checkInConflicts, checkIns, emailLog, registrations, tickets, waitlistOffers } from "@/db/schema";
+import { checkInConflicts, checkIns, demoProposals, emailLog, registrations, tickets, waitlistOffers } from "@/db/schema";
 import { actorFromSession, finishLogin, openPass, requestLogin } from "@/lib/services/access";
 import { closeAttendance, doorData, syncScans } from "@/lib/services/checkin";
-import { answerOffer, cancelPlace, expireOffers, rsvp } from "@/lib/services/registrations";
+import { answerOffer, cancelPlace, expireOffers, pickDemo, rsvp } from "@/lib/services/registrations";
 import { sendReminders } from "@/lib/services/jobs";
 import { makeEvent, person, regOf, rsvpAs, rsvpInput, VISITOR } from "./helpers";
 
@@ -57,6 +57,20 @@ describe("no-shows", () => {
     for (let i = 0; i < 2; i++) { const e = await makeEvent("meetup"); await rsvpAs(p, e.id); await closeAttendance(e.id); }
     const e = await makeEvent("meetup");
     expect((await rsvpAs(p, e.id)).outcome).toBe("pending");
+  });
+});
+
+describe("demo slots", () => {
+  it("emails the person picked, and names whoever lost the slot", async () => {
+    const e = await makeEvent("meetup", { capacity: 2 }), org = await person("Org", { roles: [[e.id, "organiser"]] });
+    const make = async (name: string) => { const p = await person(name); await rsvp(p, rsvpInput(e.id, { name, email: p.email!, demo: { title: `${name}'s demo`, summary: "It runs." } })); return { p, id: (await asSystem((tx) => tx.select().from(demoProposals).where(eq(demoProposals.profileId, p.profileId!))))[0]!.id }; };
+    const a = await make("First"), b = await make("Second"), late = await make("Late");
+    expect(await pickDemo(org, e.id, a.id, 1)).toBeNull();
+    expect((await lastEmail("demo_picked", a.p.email!))!.body).toContain("slot 1");
+    expect(await pickDemo(org, e.id, b.id, 1)).toBe("First");
+    expect(await lastEmail("demo_picked", b.p.email!)).toBeDefined();
+    await expect(pickDemo(org, e.id, late.id, 2)).rejects.toThrow("do not have a place");
+    await expect(pickDemo(a.p, e.id, a.id, 2)).rejects.toThrow();
   });
 });
 

@@ -14,6 +14,8 @@ export const TEMPLATES = {
     body: "Hi {{name}},\n\n{{event}} is full, and you are on the waitlist. When a place opens we offer it in order, by email, with a time limit." },
   place_offered: { name: "Place offered", category: essential, subject: "A place opened up: {{event}}", action: "Take the place",
     body: "Hi {{name}},\n\nA place at {{event}} is yours if you take it by {{deadline}}. After that it goes to the next person." },
+  demo_picked: { name: "Demo picked", category: essential, subject: "You are demoing at {{event}}", action: "See my slot",
+    body: "Hi {{name}},\n\nWe want to see \"{{title}}\" on the big screen at {{event}}. You have slot {{slot}}.\n\nFive minutes, live, no slides, then two questions. Come half an hour early to test your laptop on the screen, and bring your own charger.\n\nIf you cannot show it, reply to this email or tell an organiser, so somebody else gets the slot." },
   application_received: { name: "Application received", category: essential, subject: "We have your application: {{event}}", action: "View my application",
     body: "Hi {{name}},\n\nYour application for {{event}} is in. Two builders will read it without seeing your name, email or city.\n\nWe will email you with a decision, whichever way it goes." },
   accepted: { name: "Accepted", category: essential, subject: "You are in: {{event}}", action: "Confirm my seat",

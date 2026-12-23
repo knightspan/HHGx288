@@ -16,7 +16,7 @@ import { NotAllowed, UserError } from "@/lib/errors";
 import { createCrewLink, findOrCreateProfile, grantRole, revokeRole } from "@/lib/services/access";
 import { assignReviewers, decide, leaveEvent, setWaiver } from "@/lib/services/applications";
 import { audit } from "@/lib/services/audit";
-import { resolveConflict } from "@/lib/services/checkin";
+import { correctAttendance, resolveConflict } from "@/lib/services/checkin";
 import { announce, createEvent, duplicateEvent, mergePeople, setEventStatus, updateEvent } from "@/lib/services/events-admin";
 import { assignBed, doublesResult, drawDoubles } from "@/lib/services/house";
 import { autoAssign, publishResults, saveAward, setFinalists } from "@/lib/services/judging";
@@ -74,7 +74,7 @@ export const pendingAction = async (s: ActionState, d: FormData): A => act(async
 export const guardianAction = async (s: ActionState, d: FormData): A => act(async (f) => { await markGuardianConsent(await getActor(), ev(f), uuid.parse(f.id)); return { message: "Recorded." }; })(s, d);
 export const cancelPersonAction = async (s: ActionState, d: FormData): A => act(async (f) => { await cancelPlace(await getActor(), ev(f), uuid.parse(f.profileId)); return { message: "Place cancelled and offered on." }; })(s, d);
 export const cancelSeatAction = async (s: ActionState, d: FormData): A => act(async (f) => { await leaveEvent(await getActor(), uuid.parse(f.id)); return { message: "Seat cancelled and offered on." }; })(s, d);
-export const pickDemoAction = async (s: ActionState, d: FormData): A => act(async (f) => { await pickDemo(await getActor(), ev(f), uuid.parse(f.id), f.slot ? whole(1, 30).parse(f.slot) : null); })(s, d);
+export const pickDemoAction = async (s: ActionState, d: FormData): A => act(async (f) => { const slot = f.slot ? whole(1, 30).parse(f.slot) : null, out = await pickDemo(await getActor(), ev(f), uuid.parse(f.id), slot); return { message: [slot && "Emailed.", out && `${out} no longer has a slot. Tell them.`].filter(Boolean).join(" ") || "Saved." }; })(s, d);
 export const roleAction = async (s: ActionState, d: FormData): A => act(async (f) => {
   const a = await getActor(), v = z.object({ email, name: maybe(80), role: z.enum(ROLES) }).parse(f); mustBeStaff(a, ev(f));
   if (v.role === "organiser") mustBeAdmin(a);
@@ -83,6 +83,7 @@ export const roleAction = async (s: ActionState, d: FormData): A => act(async (f
 })(s, d);
 export const revokeRoleAction = async (s: ActionState, d: FormData): A => act(async (f) => { await revokeRole(await getActor(), ev(f), uuid.parse(f.id)); return { message: "Role removed, and any helper link with it." }; })(s, d);
 export const crewLinkAction = async (s: ActionState, d: FormData): A => act(async (f) => { const v = z.object({ email, name: line("Name", 80), role: z.enum(ROLES) }).parse(f), token = await createCrewLink(await getActor(), ev(f), v); return { message: `Send this to ${v.name} only. It is shown once: ${env.SITE_URL}/crew/${token}` }; })(s, d);
+export const theyCameAction = async (s: ActionState, d: FormData): A => act(async (f) => { await correctAttendance(await getActor(), ev(f), uuid.parse(f.id)); return { message: "Corrected. Their deposit and certificate follow from this." }; })(s, d);
 export const conflictSeenAction = async (s: ActionState, d: FormData): A => act(async (f) => { await resolveConflict(await getActor(), ev(f), uuid.parse(f.id)); })(s, d);
 export const mergeAction = async (s: ActionState, d: FormData): A => act(async (f) => {
   const a = await getActor(); mustBeAdmin(a);

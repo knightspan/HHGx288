@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { asSystem } from "@/db/client";
 import * as s from "@/db/schema";
 import { duplicateEvent, mergePeople, setEventStatus, updateEvent } from "@/lib/services/events-admin";
-import { assignBed, bookMentor, closeBooking, drawDoubles, saveLogistics, savePledge, toggleDoubles } from "@/lib/services/house";
+import { assignBed, bookMentor, closeBooking, drawDoubles, emergencyDetails, saveLogistics, savePledge, toggleDoubles } from "@/lib/services/house";
 import { afterEvents, tick } from "@/lib/services/jobs";
 import { deleteAccount, exportMyData, purgeSensitive, unsubscribe } from "@/lib/services/privacy";
 import { hmac } from "@/lib/tokens";
@@ -83,6 +83,13 @@ describe("after the event", () => {
 });
 
 describe("privacy", () => {
+  it("opens emergency details to that event's organisers only, and logs the look", async () => {
+    const e = await makeEvent("meetup"), other = await makeEvent("house"); const p = await withPlace(e.id, "P"); await saveLogistics(p, e.id, { ...L, emergencyContact: "Mum, 98000 00000" });
+    const org = await person("Org", { roles: [[e.id, "organiser"]] });
+    for (const who of [await person("Vol", { roles: [[e.id, "volunteer"]] }), await person("Safety", { roles: [[e.id, "safety"]] }), await person("Elsewhere", { roles: [[other.id, "organiser"]] })]) await expect(emergencyDetails(who, e.id, p.profileId!)).rejects.toThrow();
+    expect((await emergencyDetails(org, e.id, p.profileId!))!.contact).toBe("Mum, 98000 00000");
+    expect(await asSystem((tx) => tx.select().from(s.auditLog).where(eq(s.auditLog.action, "emergency.viewed")))).toHaveLength(1);
+  });
   it("deletes health and emergency details 30 days after the event", async () => {
     const e = await makeEvent("meetup"); const p = await withPlace(e.id, "P"); await saveLogistics(p, e.id, L);
     await asSystem((tx) => tx.update(s.events).set({ startsAt: new Date(Date.now() - 33 * 86_400_000), endsAt: new Date(Date.now() - 31 * 86_400_000) }).where(eq(s.events.id, e.id)));

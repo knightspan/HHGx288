@@ -10,11 +10,12 @@ import { applicationDecisions, applications, awards, consents, emailLog, eventRo
 import { isAdmin, isStaff } from "@/lib/actor";
 import { rupees } from "@/lib/money";
 import { requireStaffPage, uuid } from "@/lib/server";
+import { emergencyDetails } from "@/lib/services/house";
 import { identityVisible } from "@/lib/services/applications";
 import { stamp } from "@/lib/time";
 export const metadata = { title: "Person" };
-export default async function Person({ params }: { params: Promise<{ id: string }> }) {
-  const a = await requireStaffPage(null), { id } = await params;
+export default async function Person({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ emergency?: string }> }) {
+  const a = await requireStaffPage(null), { id } = await params, { emergency } = await searchParams;
   if (!uuid.safeParse(id).success) notFound();
   const d = await asSystem(async (tx) => {
     const [p] = await tx.select().from(profiles).where(eq(profiles.id, id));
@@ -23,9 +24,11 @@ export default async function Person({ params }: { params: Promise<{ id: string 
   });
   const p = d.p;
   if (!p || !(isAdmin(a) || d.regs.length || d.apps.length || d.roles.length)) notFound();
+  const help = d.regs.find((r) => r.eventId === emergency) ? await emergencyDetails(a, emergency!, id) : undefined;
   const title = (x: string | null) => (x ? d.evs.get(x) ?? "" : "General");
   return <><p className="mb-2"><Link className="link" href="/admin/people">All people</Link></p><h1 className="mb-1">{p.name || "No name yet"}</h1><p className="mb-6">{p.email}{p.phone ? `, ${p.phone}` : ""}{p.city ? `, ${p.city}` : ""}. Missed {p.noShowCount} {p.noShowCount === 1 ? "event" : "events"}.{p.handle ? <> <Link className="link" href={`/builders/${p.handle}`}>Public page</Link></> : null}{p.mergedInto ? <> <Link className="link" href={`/admin/people/${p.mergedInto}`}>Merged into another profile</Link></> : null}</p>
-    <Block title="Events"><Table caption="Events" head={["Event", "Status", "Building"]} empty={d.regs.length ? undefined : "No places at any event."}>{d.regs.map((r) => <tr key={r.id}><td><Link className="link" href={`/admin/events/${r.eventId}/people`}>{title(r.eventId)}</Link></td><td><Tag s={r.status} /></td><td>{r.building}</td></tr>)}</Table></Block>
+    <Block title="Events"><Table caption="Events" head={["Event", "Status", "Building", ""]} empty={d.regs.length ? undefined : "No places at any event."}>{d.regs.map((r) => <tr key={r.id}><td><Link className="link" href={`/admin/events/${r.eventId}/people`}>{title(r.eventId)}</Link></td><td><Tag s={r.status} /></td><td>{r.building}</td><td><Link className="link inline-block py-2" prefetch={false} href={`?emergency=${r.eventId}#emergency`}>Emergency details</Link></td></tr>)}</Table></Block>
+    {help !== undefined ? <Block id="emergency" title="Emergency details" help={`${title(emergency!)}. In danger, call 112 first. This look is in the log.`}><div className="card"><p><strong>Call: </strong>{help?.contact || "They gave no emergency contact."}</p><p><strong>Allergies: </strong>{help?.allergies || "None given"}</p><p><strong>Access needs: </strong>{help?.access || "None given"}</p></div></Block> : null}
     {d.apps.length ? <Block title="Applications">{d.apps.map((x) => <div key={x.id} className="card mb-3"><p className="mb-1"><strong>{title(x.eventId)}</strong> <Tag s={x.status} /></p><p><UserLink href={x.buildLink} className="link">The build</UserLink></p><p><strong>Hard: </strong>{x.hardPart}</p><p><strong>Will ship: </strong>{x.willShip}</p><ul className="mt-2 list-disc pl-5 text-[14px]">{d.decisions.filter((y) => y.d.applicationId === x.id).map(({ d: y }) => <li key={y.id}>{stamp(y.createdAt)}: {y.fromStatus.replace("_", " ")} to {y.toStatus.replace("_", " ")}{y.reason ? `, ${y.reason}` : ""}</li>)}</ul></div>)}</Block> : null}
     {d.builds.length ? <Block title="Projects"><ul className="card list-disc !pl-8">{d.builds.map((b, i) => <li key={i}><Link className="link" href={`/projects/${b.slug}`}>{b.title || "Untitled draft"}</Link>, {b.team}, {title(b.eventId)}{b.award ? `. Won: ${b.award}` : ""}</li>)}</ul></Block> : null}
     {d.roles.length ? <Block title="Roles"><p className="card">{d.roles.map((r) => `${r.role} at ${title(r.eventId)}`).join("; ")}</p></Block> : null}

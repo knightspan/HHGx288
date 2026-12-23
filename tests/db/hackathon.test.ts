@@ -67,13 +67,16 @@ it("a full mock hackathon with 12 teams produces checked rankings", async () => 
   for (const [ji, j] of judges.entries()) {
     const sheet = await judgeSheet(j, e.id);
     for (const p of sheet.projects) {
-      const base = 1 + Math.round((quality.get(p.id)! / 11) * 4) - (ji === 0 ? 1 : 0);
-      await saveScores(j, e.id, p.id, Object.fromEntries(sheet.criteria.map((c) => [c.id, Math.min(5, Math.max(1, base))])), "");
+      /* A better project scores higher on at least one line, so no two of them are level. Judge 0 is a mark harsher. */
+      const points = Math.round((quality.get(p.id)! / 11) * sheet.criteria.length * 4), n = sheet.criteria.length;
+      const mark = (k: number) => 1 + Math.floor((points + n - 1 - k) / n) - (ji === 0 ? 1 : 0);
+      await saveScores(j, e.id, p.id, Object.fromEntries(sheet.criteria.map((c, k) => [c.id, Math.min(5, Math.max(1, mark(k)))])), "");
     }
   }
   const st = await standings(org, e.id);
   expect(st.done).toBe(st.assigned);
   for (const p of st.projects) { expect(p.judges).toBeGreaterThanOrEqual(3); expect(p.rank!.judges).toBeGreaterThanOrEqual(3); }
+  expect((await standings(org, e.id)).projects.map((p) => p.id)).toEqual(st.projects.map((p) => p.id));
   const top = st.projects.slice(0, 3).map((p) => quality.get(p.id)!); expect(Math.min(...top)).toBeGreaterThanOrEqual(8);
   expect(quality.get(st.projects.at(-1)!.id)!).toBeLessThanOrEqual(2);
   expect(st.projects.some((p) => p.isFinalist)).toBe(false);

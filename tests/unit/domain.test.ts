@@ -10,7 +10,7 @@ describe("application states", () => {
   const allowed = new Set([
     "draft>submitted", "submitted>in_review", "submitted>withdrawn", "in_review>accepted", "in_review>waitlisted", "in_review>declined", "in_review>withdrawn",
     "waitlisted>accepted", "waitlisted>declined", "waitlisted>withdrawn", "accepted>confirmed", "accepted>expired", "accepted>withdrawn",
-    "confirmed>checked_in", "confirmed>no_show", "confirmed>cancelled",
+    "confirmed>checked_in", "confirmed>no_show", "confirmed>cancelled", "no_show>checked_in",
   ]);
   const every = APPLICATION_STATUSES.flatMap((a) => APPLICATION_STATUSES.map((b) => [a, b] as const));
   it.each(every)("%s to %s", (a, b) => expect(canMove(a, b)).toBe(allowed.has(`${a}>${b}`)));

@@ -7,7 +7,7 @@ import { adminEvent, eventNumbers } from "@/lib/admin/event";
 import { EVENT_MOVES, STATUS_LABEL } from "@/lib/domain/event-state";
 import { rupees } from "@/lib/money";
 import { toLocalInput } from "@/lib/time";
-const MEANS: Record<string, string> = { announced: "The page is public. Nobody can sign up yet.", open: "People can sign up, inside the dates you set.", closed: "No new sign-ups. Everyone keeps their place.", live: "The live page leads. Door and judging tools are in use.", ended: "Attendance closes, projects go public, and certificates and feedback go out.", archived: "Finished for good.", cancelled: "Everyone is emailed and every deposit is marked for refund. This cannot be undone.", draft: "Hidden from the public again." };
+const MEANS: Record<string, string> = { announced: "The page is public. Nobody can sign up yet.", open: "People can sign up, inside the dates you set.", closed: "No new sign-ups. Everyone keeps their place.", live: "The live page leads. Door and judging tools are in use.", ended: "Attendance closes, projects go public, and certificates and feedback go out. Anybody not checked in is marked as missed and does not get their deposit back, so look through the door list first.", archived: "Finished for good.", cancelled: "Everyone is emailed and every deposit is marked for refund. This cannot be undone.", draft: "Hidden from the public again." };
 export const metadata = { title: "Event overview" };
 export default async function EventHome({ params }: { params: Promise<{ id: string }> }) {
   const { a, e } = await adminEvent((await params).id), n = await eventNumbers(e.id), u = `/admin/events/${e.id}`, moves = EVENT_MOVES[e.status], unsafe = e.type === "house" && !n.go.find((g) => g.key === "safe_occupancy")?.done;
