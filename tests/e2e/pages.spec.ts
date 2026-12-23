@@ -8,6 +8,10 @@ test.describe("every public page", () => {
     await healthy(page, () => open(page, path));
   });
 });
+test("the main pages fit the smallest phones", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of ["/", "/events", `/events/${HOUSE}`, `/events/${MEETUP}/apply`, "/venue"]) { await open(page, path); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0); }
+});
 test("the accessibility check does find problems", async ({ page }) => {
   await open(page, "/faq"); await page.evaluate(() => { const i = document.createElement("input"); document.querySelector("main")!.append(i); const g = document.createElement("img"); g.src = "/icon.svg"; document.querySelector("main")!.append(g); });
   expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual(expect.arrayContaining(["image-alt", "label"]));
