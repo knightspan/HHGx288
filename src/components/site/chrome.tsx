@@ -5,7 +5,7 @@ import { Motion, RollingBall } from "../art/motion";
 import { getActor } from "@/lib/server";
 import { isAnyStaff } from "@/lib/actor";
 import { CREDITS } from "@/lib/content";
-import { isProduction } from "@/lib/env";
+import { isLocalCopy } from "@/lib/env";
 
 const NAV = [["/events", "Events"], ["/venue", "Venue"], ["/partners", "Partners"], ["/faq", "FAQ"]] as const;
 
@@ -20,7 +20,7 @@ export async function SiteHeader() {
 }
 
 export function SiteFooter() {
-  const links = [["/events", "Events"], ["/venue", "Venue"], ["/partners", "Partner with us"], ["/builders", "Builders"], ["/playbook", "How we run events"], ["/about", "About"], ["/faq", "FAQ"], ["/me", "My pass"], ["/code-of-conduct", "Code of conduct"], ["/privacy", "Privacy"], ["/terms", "Terms"], ["/refunds", "Refunds"], ...(isProduction ? [] : [["/dev", "Dev tools"]])] as const;
+  const links = [["/events", "Events"], ["/venue", "Venue"], ["/partners", "Partner with us"], ["/builders", "Builders"], ["/playbook", "How we run events"], ["/about", "About"], ["/faq", "FAQ"], ["/me", "My pass"], ["/code-of-conduct", "Code of conduct"], ["/privacy", "Privacy"], ["/terms", "Terms"], ["/refunds", "Refunds"], ...(isLocalCopy ? [["/dev", "Dev tools"]] : [])] as const;
   return (
     <footer className="bg-vermilion text-white">
       <div className="wrap flex flex-wrap items-center gap-x-9 gap-y-2 py-6 font-bold">
