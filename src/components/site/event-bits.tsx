@@ -10,11 +10,11 @@ export const StatusPlate = ({ e }: { e: Pick<PublicEvent, "status"> }) => <span 
 export function EventRow({ e }: { e: PublicEvent }) {
   const a = mainAction(e), name = e.type === "house" ? "Hacker House" : e.title;
   return (
-    <div className="grid grid-cols-[1fr_auto] items-center gap-x-8 gap-y-2 border-t-[5px] border-marigold py-4 lg:grid-cols-[210px_1fr_1.25fr_190px]">
-      <div className="pop"><NumberPlate>{shortRange(e.startsAt, e.endsAt).replace(/ \d{4}$/, "").toUpperCase()}</NumberPlate></div>
-      <h3 className="col-span-2 row-start-2 text-[clamp(30px,2.8vw,40px)] leading-[1.05] text-marigold lg:col-span-1 lg:row-start-auto"><Link href={`/events/${e.slug}`} className="no-underline hover:underline">{name}</Link></h3>
+    <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 border-t-[5px] border-marigold py-4 lg:grid-cols-[210px_1.3fr_1fr_190px] lg:gap-x-8">
+      <div className="pop max-lg:[&_.plate]:px-3 max-lg:[&_.plate]:text-[19px]"><NumberPlate>{shortRange(e.startsAt, e.endsAt).replace(/ \d{4}$/, "").toUpperCase()}</NumberPlate></div>
+      <h3 className="col-span-2 row-start-2 text-[clamp(30px,2.6vw,37px)] leading-[1.05] text-marigold lg:col-span-1 lg:row-start-auto"><Link href={`/events/${e.slug}`} className="no-underline hover:underline">{name}</Link></h3>
       <p className="col-span-2 row-start-3 text-[19px] leading-[1.35] text-pretty lg:col-span-1 lg:row-start-auto">{e.tagline}</p>
-      <Link href={a.href ?? `/events/${e.slug}`} className="btn btn-sm whitespace-nowrap col-start-2 row-start-1 lg:col-start-auto lg:row-start-auto">{a.href ? a.label : "See the plan"}<span className="sr-only">: {name}</span></Link>
+      <Link href={a.href ?? `/events/${e.slug}`} className="btn btn-sm col-start-2 row-start-1 whitespace-nowrap max-[359px]:col-start-1 max-[359px]:row-start-4 max-[359px]:justify-self-start lg:col-start-auto lg:row-start-auto">{a.href ? a.label : "See the plan"}<span className="sr-only">: {name}</span></Link>
     </div>
   );
 }
