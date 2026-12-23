@@ -1,0 +1,20 @@
+import type { Metadata } from "next";
+import { C, CrownPanel, NumberPlate } from "@/components/art";
+import { PageHero, Section, UserLink } from "@/components/site/chrome";
+export const metadata: Metadata = { title: "How we run events", description: "The rules we hold ourselves to, and who we learned them from." };
+const RULES: [string, string, string, string][] = [
+  ["Judges walk. Teams do not.", "Every project gets a table number and at least three visits. No queue, no pitch theatre, and everyone gets feedback.", "Major League Hacking's judging plan", "https://guide.mlh.io/general-information/judging-and-submissions/draft-up-a-judging-plan"],
+  ["Scores are corrected for harsh judges.", "Three hard markers should not cost you a final. We show organisers the raw rank beside the adjusted one, and a person decides.", "Anish Athalye on judging systems", "https://anishathalye.com/designing-a-better-judging-system/"],
+  ["Say what existed before, and what AI did.", "Both are welcome. Hiding either is not. It is a field in the form, so nobody has to guess.", "ETHGlobal's event rules", "https://ethglobal.com/events/unite/info/details"],
+  ["You can submit without going on stage.", "Judges still visit your table. Shy people build good things.", "ETHGlobal's submission flow", "https://ethglobal.com/events/unite/info/start"],
+  ["Three reviews, so nobody is alone with a blocker.", "At the house, a mentor stops by three times and marks each team green, amber or red. Red means help arrives.", "ETHGlobal check-ins and Hacker House Goa's daily reviews", "https://hacker-house-goa-2026.devfolio.co/"],
+  ["Anyone can host a table.", "The best conversation of the night is usually not on our schedule. So the schedule leaves room, and you can add to it.", "Chaos Communication Congress self-organised sessions", "https://events.ccc.de/congress/2019/wiki/index.php/Angels"],
+  ["Volunteers choose their own shifts.", "Short shifts, a written briefing for each, and food first.", "The Angel system at the same congress", "https://events.ccc.de/congress/2019/wiki/index.php/Angels"],
+  ["Small manners, said out loud.", "No feigned surprise. No \"well, actually\". It makes a room where people ask the question.", "Recurse Center social rules", "https://www.recurse.com/social-rules"],
+  ["Reports have a procedure, not a promise.", "Named contacts, written notes, and nobody else can open them.", "PyCon's staff procedure for incidents", "https://us.pycon.org/2018/about/code-of-conduct/staff-procedure/"],
+];
+export default function Playbook() {
+  return <><PageHero title="How we run events" intro="The rules we hold ourselves to, and the people we learned them from. Steal any of it for your own event." /><main id="main">
+    <Section tone="rose"><ol className="grid gap-x-12 gap-y-10 md:grid-cols-2">{RULES.map(([t, x, who, url], i) => <li key={t} className="border-t-[5px] border-ink pt-5"><NumberPlate small>{String(i + 1).padStart(2, "0")}</NumberPlate><h2 className="mt-3 mb-2 text-[34px] leading-[1.08]">{t}</h2><p className="mb-2 text-[20px]">{x}</p><p className="text-[16px]">Learned from: <UserLink href={url}>{who}</UserLink></p></li>)}</ol><p className="mt-12 max-w-[40em] text-[17px]">These organisations published what they learned, and we are grateful. None of them is connected with this event.</p></Section>
+    <section className="bg-marigold text-ink on-light"><div className="wrap sec"><h2 className="h2 mb-12">What we do our own way</h2><div className="grid gap-x-7 gap-y-9 lg:grid-cols-3"><CrownPanel title="Blind means blind." bg={C.night} accent={C.aqua}><p>Reviewers cannot see a name even if they ask the database for it. The rule is in the software, not in a policy.</p></CrownPanel><CrownPanel title="A pledge, in public." bg={C.vermilion} accent={C.marigold}><p>On Friday each team writes one sentence. On Sunday the room finds out who kept it.</p></CrownPanel><CrownPanel title="Sleep is on the plan." bg={C.peacock} accent={C.marigold}><p>Quiet hours, a night watch and real beds. A tired demo is a bad demo.</p></CrownPanel></div></div></section></main></>;
+}

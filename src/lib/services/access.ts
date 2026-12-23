@@ -164,3 +164,5 @@ export async function openCrewLink(token: string): Promise<{ session: string; ex
     return { session: await startSession(tx, t.profileId, "crew", { verified: true, eventId: t.eventId, expiresAt: t.expiresAt }), expiresAt: t.expiresAt };
   });
 }
+/** Who a pass link belongs to, without opening it. Lets somebody who is already signed in keep their fuller session. */
+export const passOwner = (token: string) => asSystem(async (tx) => (await tx.select({ id: accessTokens.profileId }).from(accessTokens).where(live(sha256(token), "pass")))[0]?.id ?? null);

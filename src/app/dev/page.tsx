@@ -1,0 +1,8 @@
+import { becomeAction, tickAction } from "./actions";
+import { devOnly } from "./guard";
+import { ActionButton } from "@/components/ui/form";
+const WHO = [["Admin", "demo.admin@example.com", "/admin", "Everything, including money, roles and exports"], ["Organiser", "demo.organiser@example.com", "/admin", "Everything for their events, but no refunds"], ["Volunteer", "demo.person111@example.com", "/work", "Door and meals. Names only"], ["Safety contact", "demo.person112@example.com", "/work", "Incident reports"], ["Judge", "demo.person101@example.com", "/work", "Scores assigned projects"], ["Reviewer", "demo.person106@example.com", "/work", "Blind review of applications"], ["Mentor", "demo.person110@example.com", "/work", "Progress reviews and bookings"], ["Guest with a meetup ticket", "demo.person3@example.com", "/me", "What a pass link opens"], ["Accepted applicant", "demo.person77@example.com", "/me/hacker-house-march-2027", "Deposit is due"], ["Team captain, past event", "demo.person1@example.com", "/me", "Projects and certificate"]] as const;
+export default function Dev() {
+  devOnly();
+  return <><h1 className="mb-4">Try it as…</h1><p className="mb-6">Demo people from <code>pnpm db:seed:demo</code>. Emails are captured in the inbox. Nothing is sent, and no money moves.</p><ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{WHO.map(([t, email, to, note]) => <li key={email} className="card flex flex-col gap-2"><h2>{t}</h2><p>{note}</p><ActionButton action={becomeAction} values={{ email, to, mode: t.startsWith("Guest") ? "guest" : "member" }}>Open as {t.toLowerCase()}</ActionButton></li>)}</ul><h2 className="mt-10 mb-3">Scheduled jobs</h2><ActionButton action={tickAction} className="btn btn-white">Run every job now</ActionButton></>;
+}

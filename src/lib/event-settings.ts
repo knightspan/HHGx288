@@ -17,6 +17,11 @@ export const eventSettings = z.object({
   doubles: z.boolean().default(false),
   openTables: z.boolean().default(true),
   certificates: z.boolean().default(true),
+  /* Wording of the sign-up questions. Empty means the standard question. */
+  askBuilding: z.string().trim().max(120).default(""),
+  askBuild: z.string().trim().max(120).default(""),
+  askHard: z.string().trim().max(120).default(""),
+  askShip: z.string().trim().max(120).default(""),
 });
 export type EventSettings = z.infer<typeof eventSettings>;
 

@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { enquiryAction } from "../actions";
+import { C, CrownPanel, Lotus } from "@/components/art";
+import { PageHero, Section } from "@/components/site/chrome";
+import { BotCheck } from "@/components/ui/bits";
+import { ActionForm } from "@/components/ui/form";
+import { env } from "@/lib/env";
+export const metadata: Metadata = { title: "Partner with us", description: "Put your tools, your problem or your kitchen in front of fifty people who ship." };
+const PACKAGES = [
+  ["Title partner", "One per event.", ["Your name with ours on the page, the stage and the T-shirt", "Two minutes at the opening, two at the awards", "One mentor and one judge from your engineering team", "A written report within ten days: what was built, what people said about your tools"], C.vermilion, C.marigold],
+  ["Track partner", "Up to three per event.", ["Your brief for one track, written with us so that it is worth solving", "A mentor on the floor and a table of your own", "Your challenge and prize on the event page", "Introductions to teams who ask for them"], C.night, C.aqua],
+  ["Keep-the-lights-on partner", "Food, beds, internet, hardware, credits.", ["Your name where people use the thing you gave", "A thank you from the stage, in one sentence and on time", "A place on the partner wall"], C.peacock, C.marigold],
+] as const;
+export default function Partners() {
+  return <><PageHero title="Paint your name on the truck" intro="Fifty people who ship, one room, no booths. Put your tools, your hardest problem or your kitchen in front of them." />
+    <main id="main"><Section tone="rose"><h2 className="h2 mb-12">Three ways in</h2><div className="grid gap-x-7 gap-y-9 lg:grid-cols-3">{PACKAGES.map(([t, sub, items, bg, accent]) => <CrownPanel key={t} title={t} bg={bg} accent={accent}><p className="mb-4 font-bold">{sub}</p><ul className="flex list-disc flex-col gap-2 pl-5">{items.map((i) => <li key={i}>{i}</li>)}</ul></CrownPanel>)}</div><p className="mt-10 max-w-[38em] text-[21px]">Amounts depend on the event, so we quote them after a short call. We show partners what the money pays for, line by line.</p></Section>
+      <Section tone="marigold" tight><h2 className="h2-s mb-8">What money does not buy</h2><ul className="grid gap-x-10 gap-y-6 md:grid-cols-2">{[["Attendee lists", "You meet people by being useful to them. Anyone who wants to share their details with you ticks a box with your name on it."], ["Seats", "Every application is read blind, including the ones you send us."], ["Results", "Your judge scores like every other judge, and never scores a team they know."], ["What people build", "No equity, no rights, no exclusivity. Builders own their work."]].map(([k, v]) => <li key={k} className="flex gap-4 border-t-[5px] border-ink pt-4"><Lotus className="mt-1 h-10 w-10 flex-none" /><div><h3 className="text-[28px] leading-tight">{k}</h3><p>{v}</p></div></li>)}</ul></Section>
+      <Section tone="ivory" tight id="enquire"><div className="max-w-[760px]"><h2 className="h2-s mb-3">Write to us</h2><p className="mb-8">Tell us what you make and what you would want a room of builders to do with it.</p><ActionForm action={enquiryAction} submit="Send" clearOnOk fields={[{ name: "company", label: "Company", autoComplete: "organization", half: true }, { name: "name", label: "Your name", autoComplete: "name", half: true }, { name: "email", label: "Work email", type: "email", autoComplete: "email" }, { name: "packageName", label: "What interests you", type: "select", optional: true, options: ["Not sure yet", ...PACKAGES.map((p) => p[0]), "Something else"].map((v) => ({ value: v, label: v })) }, { name: "message", label: "Message", type: "textarea", rows: 5 }, { name: "privacy", type: "checkbox", label: "You may use these details to reply to me.", why: "We use them for this conversation only." }]} extra={<BotCheck siteKey={env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />} /></div></Section></main></>;
+}
