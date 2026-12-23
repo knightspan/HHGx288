@@ -9,3 +9,6 @@ playwright-report
 next-env.d.ts
 *.tsbuildinfo
 .vercel
+
+# Snapshots and messages for sharing, made by hand
+share/
