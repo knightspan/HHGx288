@@ -71,4 +71,6 @@ These cost money, affect people's privacy or make a promise in public. The build
 | Every email is written to a table in the same transaction as the change it describes, then sent | An email can never describe something that did not happen, and nothing is sent twice. | Medium |
 | Rate limits live in Postgres unless Upstash is configured | One less service. | Easy |
 | Error reports go out from the server only | Keeps the browser download small. | Easy |
-| The night sky is a separate SVG file, and the road moves with `transform` | Faster first paint, and motion stays on the graphics chip. | Easy |
+| The night sky is a still SVG file, and the metro train is its own small layer over it | Faster first paint. With the train inside the picture, the browser redrew the whole skyline for every frame. | Easy |
+
+Measured on 23 December 2026 on the production build, in Chrome imitating a phone four times slower than a laptop on 1.6 Mbps: main content in 1.0 to 1.6 seconds, no layout shift, taps answered in 152 ms or less. This is a simulation. Check a real mid-range phone before launch.

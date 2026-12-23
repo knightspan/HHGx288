@@ -3,6 +3,7 @@ import Link from "@/components/ui/link";
 import type { CSSProperties, ReactNode } from "react";
 import { useId } from "react";
 import { bandPattern, C, crown, lotus, mark, medallion, type MedallionKind, paddle, pball, rally } from "./draw";
+import { METRO } from "./generated/metro";
 import { SKYLINE } from "./generated/skyline";
 import { TRUCK } from "./generated/truck";
 
@@ -16,10 +17,12 @@ export const Truck = () => <svg data-loops role="img" aria-label="A painted Indi
 /** The Metro runs along the viaduct inside this drawing. */
 export const Skyline = () => <svg data-loops role="img" aria-label="An illustrated Gurgaon skyline with leaning glass towers, a prow-shaped tower and the metro running past"
   viewBox="0 -10 1440 590" className="relative left-1/2 mt-5 block h-auto w-[max(100%,900px)] max-w-none -translate-x-1/2" dangerouslySetInnerHTML={svg(SKYLINE)} />;
-export const NightSky = ({ className = "" }: P) => (
-  // eslint-disable-next-line @next/next/no-img-element -- an animated SVG gains nothing from the image optimiser
-  <img src="/art/night.svg" alt="" aria-hidden="true" fetchPriority="high" className={`absolute inset-0 h-full w-full object-cover object-bottom ${className}`} />
-);
+/** The picture stays still and the train is a small layer over it, so only the train is redrawn. */
+export const NightSky = ({ className = "" }: P) => <div aria-hidden="true" className={`absolute inset-0 overflow-hidden ${className}`}>
+  {/* eslint-disable-next-line @next/next/no-img-element -- an SVG gains nothing from the image optimiser */}
+  <img src="/art/night.svg" alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-bottom" />
+  <svg data-loops viewBox="0 0 1440 1200" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full" dangerouslySetInnerHTML={svg(METRO)} />
+</div>;
 export const PickleballSun = ({ className, style, fill = C.marigold }: P & { fill?: string }) => <svg aria-hidden="true" viewBox="0 0 100 100" className={className} style={style} dangerouslySetInnerHTML={svg(`<circle cx="50" cy="50" r="50" fill="${C.ink}"/>${pball(50, 50, 45, fill)}`)} />;
 export const Paddle = ({ className, face = C.orange, star = C.rose, tilt = 18 }: P & { face?: string; star?: string; tilt?: number }) => <svg aria-hidden="true" viewBox="-130 -120 260 330" className={className} dangerouslySetInnerHTML={svg(paddle(0, 0, tilt, face, star))} />;
 export const Rally = () => <svg data-loops role="img" aria-label="Two painted paddles rally a pickleball over a net" viewBox="0 0 1200 380" className="block h-auto w-full" dangerouslySetInnerHTML={svg(rally())} />;

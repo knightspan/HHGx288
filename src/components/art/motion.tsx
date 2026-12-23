@@ -33,6 +33,8 @@ export function RollingBall({ children }: { children?: React.ReactNode }) {
 export function HornButton({ className = "" }: { className?: string }) {
   const ac = useRef<AudioContext | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /* The button answers first. Lamps and sound follow a frame later, because they take a slow phone a moment. */
+  const press = () => requestAnimationFrame(() => setTimeout(honk));
   function honk() {
     const lamps = document.querySelectorAll<SVGElement>(".glow");
     lamps.forEach((g) => { g.style.opacity = "1"; });
@@ -45,5 +47,5 @@ export function HornButton({ className = "" }: { className?: string }) {
     }
     g.gain.exponentialRampToValueAtTime(0.07, t + 0.02); g.gain.setValueAtTime(0.07, t + 0.74); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.82);
   }
-  return <button type="button" onClick={honk} className={`btn !border-marigold !bg-ink !px-7 !text-marigold ${className}`}>Press the horn</button>;
+  return <button type="button" onClick={press} className={`btn !border-marigold !bg-ink !px-7 !text-marigold ${className}`}>Press the horn</button>;
 }
