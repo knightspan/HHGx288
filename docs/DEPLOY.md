@@ -6,7 +6,7 @@ This guide follows each provider's public documentation as of December 2026. The
 
 ## Before you start
 
-**Accounts:** GitHub, Vercel, Supabase, Cloudflare (free, for the bot check), Resend, Razorpay, Sentry (optional, reports errors), and a domain name.
+**Accounts:** GitHub, Vercel, Supabase, Resend, Razorpay, Sentry (optional, reports errors), and a domain name.
 
 **Costs to agree first:**
 
@@ -26,7 +26,29 @@ Write secrets straight into Vercel's settings. Never put them in chat, a documen
 | Settings | `APP_ENV=preview`, `EMAIL_MODE=capture`, its own secrets, and `DATABASE_URL` pointing at the transaction pooler with everything after `?` removed |
 | Admin | `pnpm preview:admin` prints a link that signs in the sample admin once, within 20 minutes. It needs `.env.hosted-preview`, which is only on the machine that set this up |
 
-**Before the real launch,** make a second Supabase project and point `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` at it. Then change `APP_ENV` to `production`. Never open the site to real people on the sample database.
+## Switching to the real site
+
+A clean database is ready: Supabase `hhg-live`, free plan, Mumbai, with the three real events as drafts and nobody in it. Its settings are in `.env.hosted-live`, only on the machine that set this up. The public address still shows the preview, because the real site needs one working way to sign in first.
+
+**Google sign-in**
+
+1. In the [Google Cloud console](https://console.cloud.google.com/auth/clients), make a project. Under Branding, give the app name and your email. Under Audience, choose External and publish it.
+2. Under Clients, make a **Web application** client. Add this redirect address: `https://krnpdpzaaczmjzfjilkf.supabase.co/auth/v1/callback`
+3. In Supabase, open `hhg-live` > Authentication > Providers > Google. Turn it on and paste the client ID and secret.
+4. Under Authentication > URL Configuration, set the site URL to the public address and add the redirect address `https://<public address>/**`.
+
+The Google button appears on the sign-in page by itself within a minute. GitHub works the same way.
+
+**Email** needs a domain you own: see section 4.
+
+**The switch**
+
+1. In Vercel, for Production, set `APP_ENV=production` and copy these from `.env.hosted-live`: `DATABASE_URL` (use the value of `SITE_DATABASE_URL`), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `APP_SECRET`, `CRON_SECRET`. Redeploy.
+2. Run `pnpm live:admin you@yourdomain` and open the link it prints.
+3. Move each event to Announced, and to Open when 288 has agreed to it.
+4. Set up the five-minute job in section 5, or waitlist offers and three-hour reminders will be late.
+
+Never open the site to real people on the sample database.
 
 ## 1. Database (Supabase)
 
@@ -49,7 +71,7 @@ Write secrets straight into Vercel's settings. Never put them in chat, a documen
 
 ## 2. Site (Vercel)
 
-1. In Cloudflare, open **Turnstile** and add a widget for your domain and for `your-project.vercel.app`. Copy its two keys. Without them, the live site's RSVP, application, partner and sign-in forms refuse everybody.
+1. Nothing to do for the bot check on Vercel: the site uses Vercel's own, which is free and needs no keys. It refuses robot-driven browsers, so test forms by hand. To use Cloudflare Turnstile instead, or to host elsewhere, add a Turnstile widget and set its two keys.
 2. In Vercel, import the GitHub repository. Keep the settings it suggests.
 3. Add the environment variables below for **Production**. Each one is explained in `.env.example`. You can paste a whole `.env` file into the first box.
 
@@ -59,7 +81,7 @@ Write secrets straight into Vercel's settings. Never put them in chat, a documen
    | `SITE_URL` | `https://your-domain`. Until you have a domain, leave it out: the site uses its `vercel.app` address |
    | `APP_SECRET`, `CRON_SECRET` | Two different results of `openssl rand -base64 32` |
    | `DATABASE_URL` | The **transaction pooler** address |
-   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | The two keys from step 1 |
+   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Leave out on Vercel |
    | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Supabase > Project Settings > API Keys |
 
    Also set `ENABLE_EXPERIMENTAL_COREPACK` to `1`. It makes Vercel use the exact pnpm version named in `package.json`. In the first build log, check that the pnpm line says 12.

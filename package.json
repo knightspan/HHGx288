@@ -20,6 +20,7 @@
     "db:reset": "tsx scripts/db.ts reset",
     "make-admin": "tsx scripts/make-admin.ts",
     "preview:admin": "node --env-file=.env.hosted-preview --import tsx scripts/make-admin.ts demo.admin@example.com",
+    "live:admin": "node --env-file=.env.hosted-live --import tsx scripts/make-admin.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
