@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { BandAqua, C, CrownPanel, Medallion, PatternBand, Rally, Road, Skyline, Truck } from "@/components/art";
 import { Faqs, Notice, PageHero, RichText, Section, UserLink } from "@/components/site/chrome";

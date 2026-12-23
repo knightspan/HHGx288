@@ -1,5 +1,5 @@
 import { and, count, eq } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { autoAssignAction, awardAction, extendAction, finalistsAction, publishAction, removeAwardAction } from "../../../actions";
 import { Block, Meter, Table, Tile, Tiles } from "@/components/admin/ui";
 import { ActionButton, ActionForm } from "@/components/ui/form";

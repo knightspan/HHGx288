@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { finishSignInAction } from "../../actions";
 import { PageHero, Section } from "@/components/site/chrome";
 import { ActionForm } from "@/components/ui/form";

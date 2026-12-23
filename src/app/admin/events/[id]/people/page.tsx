@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, ilike, isNull, or } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { cancelPersonAction, cancelSeatAction, conflictSeenAction, crewLinkAction, guardianAction, pendingAction, pickDemoAction, revokeRoleAction, roleAction, theyCameAction } from "../../../actions";
 import { Block, Table, Tag } from "@/components/admin/ui";
 import { UserLink } from "@/components/site/chrome";

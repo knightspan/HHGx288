@@ -1,5 +1,5 @@
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { assignReviewersAction, cancelSeatAction, decideAction, waiverAction } from "../../../actions";
 import { Bulk, Pick } from "@/components/admin/bulk";
 import { Block, Table, Tag, Tile, Tiles } from "@/components/admin/ui";

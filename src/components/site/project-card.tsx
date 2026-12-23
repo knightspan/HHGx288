@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Lotus } from "../art";
 import type { eventProjects } from "@/lib/queries";
 export const ProjectCard = ({ p, event }: { p: Awaited<ReturnType<typeof eventProjects>>[number]; event?: boolean }) => (

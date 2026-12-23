@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import type { ReactNode } from "react";
 import { C, HHLockup, NightSky, PatternBand, PickleballSun, Two88Logo } from "../art";
 import { Motion, RollingBall } from "../art/motion";

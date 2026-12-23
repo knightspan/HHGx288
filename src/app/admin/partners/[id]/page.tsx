@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { contactAction, deliverableAction, partnerAction, sponsorAction } from "../../actions";
 import { Block, Table, Tag } from "@/components/admin/ui";

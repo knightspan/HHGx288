@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { C, HHMark } from "@/components/art";
 import { isAdmin } from "@/lib/actor";
 import { requireStaffPage } from "@/lib/server";

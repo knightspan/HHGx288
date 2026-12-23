@@ -1,5 +1,5 @@
 import { and, desc, eq, exists, ilike, isNull, or, sql } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Table } from "@/components/admin/ui";
 import { asSystem } from "@/db/client";
 import { applications, events, profiles, registrations } from "@/db/schema";

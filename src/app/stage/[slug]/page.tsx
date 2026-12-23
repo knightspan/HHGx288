@@ -1,6 +1,6 @@
 import { and, asc, eq, isNotNull } from "drizzle-orm";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Stage } from "@/components/crew/stage";
 import { asSystem } from "@/db/client";
 import { demoProposals, profiles, projects, teams } from "@/db/schema";

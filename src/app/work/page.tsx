@@ -1,5 +1,5 @@
 import { inArray } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { redirect } from "next/navigation";
 import { asSystem } from "@/db/client";
 import { events } from "@/db/schema";

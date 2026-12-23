@@ -1,5 +1,5 @@
 import { desc, eq } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { announceAction } from "../../../actions";
 import { Block } from "@/components/admin/ui";
 import { ActionForm } from "@/components/ui/form";

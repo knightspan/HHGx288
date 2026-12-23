@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound, redirect } from "next/navigation";
 import { applyAction, rsvpAction } from "../../../actions";
 import { Notice, PageHero, Section } from "@/components/site/chrome";

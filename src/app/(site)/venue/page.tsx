@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { C, NumberPlate, Rally, Road, Two88Logo } from "@/components/art";
 import { PageHero, Section } from "@/components/site/chrome";
 export const metadata: Metadata = { title: "Venue", description: "Two88, a 7,000 square foot pickleball lounge in a Sector 45 basement, Gurugram." };

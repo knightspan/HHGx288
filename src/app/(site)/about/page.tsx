@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { C, CrownPanel, Truck } from "@/components/art";
 import { PageHero, Section } from "@/components/site/chrome";
 export const metadata: Metadata = { title: "About", description: "Why we put fifty builders in a Gurgaon basement for a weekend." };

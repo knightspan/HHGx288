@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { openCrewAction } from "../../(site)/actions";
 import { Notice, Page, PageHero, Section, SiteFooter } from "@/components/site/chrome";
 import { ActionForm } from "@/components/ui/form";

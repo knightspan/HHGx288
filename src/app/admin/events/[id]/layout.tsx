@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { EventTabs } from "@/components/admin/event-tabs";
 import { Tag } from "@/components/admin/ui";
 import { adminEvent } from "@/lib/admin/event";

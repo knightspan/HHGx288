@@ -1,5 +1,5 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { paymentsAreFake } from "@/adapters/payments";
 import { refundAction } from "../../../actions";
 import { Bulk, Pick } from "@/components/admin/bulk";

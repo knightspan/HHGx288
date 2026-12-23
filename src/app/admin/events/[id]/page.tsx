@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { duplicateAction, goAction, statusAction } from "../../actions";
 import { Block, Meter, Tile, Tiles } from "@/components/admin/ui";
 import { ActionForm } from "@/components/ui/form";

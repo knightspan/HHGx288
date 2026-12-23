@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { PageHero, Section } from "@/components/site/chrome";
 import { listBuilders } from "@/lib/queries";
 export const metadata: Metadata = { title: "Builders", description: "People who came, built something and chose to be found." };

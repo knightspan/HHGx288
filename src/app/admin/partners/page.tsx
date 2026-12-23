@@ -1,5 +1,5 @@
 import { desc, eq, isNull, sql } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { enquiryDoneAction, partnerAction } from "../actions";
 import { Block, Meter, Table, Tag } from "@/components/admin/ui";
 import { ActionButton, ActionForm } from "@/components/ui/form";

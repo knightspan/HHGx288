@@ -1,5 +1,5 @@
 import { and, desc, eq, ilike, inArray, lt, or } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Table } from "@/components/admin/ui";
 import { asActor, asSystem } from "@/db/client";
 import { auditLog, events } from "@/db/schema";

@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { bedAction, doublesResultAction, drawAction, hideTableAction, pledgeKeptAction, privateAction } from "../../../actions";
 import { Block, Table, Tag } from "@/components/admin/ui";
 import { ActionButton, ActionForm } from "@/components/ui/form";

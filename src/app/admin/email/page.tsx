@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { emailIsLive, renderEmail } from "@/adapters/email";
 import { campaignAction, cancelMailAction, templateAction, testEmailAction } from "../actions";
 import { Block, Table, Tag, Tile, Tiles } from "@/components/admin/ui";

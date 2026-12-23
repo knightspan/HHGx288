@@ -1,6 +1,6 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { createTeamAction, joinTeamAction, leaveTeamAction, messageAction, pledgeAction, postAction, removePostAction, removeShotAction, renewInviteAction, screenshotAction } from "../../../me/actions";
 import { signedUrl } from "@/adapters/storage";

@@ -1,5 +1,5 @@
 import { desc, inArray } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Table, Tag } from "@/components/admin/ui";
 import { asSystem } from "@/db/client";
 import { events } from "@/db/schema";

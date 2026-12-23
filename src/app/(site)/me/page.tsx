@@ -1,6 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { deleteAccountAction, profileAction, signOutAction } from "./actions";
 import { PageHero, Section } from "@/components/site/chrome";
 import { ActionButton, ActionForm } from "@/components/ui/form";

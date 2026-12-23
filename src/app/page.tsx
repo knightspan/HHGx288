@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import type { CSSProperties } from "react";
 import { C, CrownPanel, HHLockup, HHMark, Medallion, Milestone, NightSky, NumberPlate, PatternBand, PickleballSun, Rally, Road, Skyline, Truck, Two88Logo, BandAqua } from "@/components/art";
 import { HornButton, Motion, RollingBall } from "@/components/art/motion";

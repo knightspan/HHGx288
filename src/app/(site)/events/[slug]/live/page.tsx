@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { bookMentorAction, closeBookingAction, doublesAction, helpAction, removeTableAction, tableAction } from "../../../me/actions";
 import { Paddle } from "@/components/art";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Faqs, PageHero } from "@/components/site/chrome";
 import { HOUSE_FAQS, PITCH } from "@/lib/content";
 export const metadata: Metadata = { title: "FAQ", description: "Accounts, costs, deposits, beds, food, teams and pickleball." };

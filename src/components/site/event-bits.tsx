@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { NumberPlate } from "../art";
 import { mainAction, STATUS_LABEL, TYPE_LABEL } from "@/lib/domain/event-state";
 import type { PublicEvent } from "@/lib/queries";

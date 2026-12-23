@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Paddle } from "@/components/art";
 import { PageHero, Section } from "@/components/site/chrome";
 import { EventCard } from "@/components/site/event-bits";
