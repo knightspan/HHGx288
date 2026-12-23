@@ -1,0 +1,20 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+export interface StageItem { id: string; title: string; team: string; line: string; url: string }
+const mmss = (s: number) => `${s < 0 ? "+" : ""}${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, "0")}`;
+/** The big-screen view. Space starts and stops the clock, arrows change the demo, F fills the screen. */
+export function Stage({ items, minutes, event }: { items: StageItem[]; minutes: number; event: string }) {
+  const total = Math.round(minutes * 60), [i, setI] = useState(0), [left, setLeft] = useState(total), [on, setOn] = useState(false), end = useRef(0), box = useRef<HTMLDivElement>(null);
+  const go = useCallback((n: number) => { setI(Math.min(items.length - 1, Math.max(0, n))); setOn(false); setLeft(total); }, [items.length, total]);
+  const toggle = useCallback(() => { if (!on) end.current = Date.now() + left * 1000; setOn(!on); }, [on, left]);
+  useEffect(() => { if (!on) return; const t = setInterval(() => setLeft(Math.round((end.current - Date.now()) / 1000)), 200); return () => clearInterval(t); }, [on]);
+  /* Keeps the projector awake. Browsers drop the lock when the tab is hidden, so it is asked for again. */
+  useEffect(() => { const ask = () => { if (!document.hidden) void (navigator as Navigator & { wakeLock?: { request(t: string): Promise<unknown> } }).wakeLock?.request("screen").catch(() => {}); }; ask(); document.addEventListener("visibilitychange", ask); return () => document.removeEventListener("visibilitychange", ask); }, []);
+  const full = () => { void (document.fullscreenElement ? document.exitFullscreen() : box.current?.requestFullscreen())?.catch(() => {}); };
+  useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.target as HTMLElement).closest("button,a") && e.key === " ") return; if (e.key === " ") { e.preventDefault(); toggle(); } else if (e.key === "ArrowRight" || e.key === "PageDown") go(i + 1); else if (e.key === "ArrowLeft" || e.key === "PageUp") go(i - 1); else if (e.key.toLowerCase() === "f") full(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [toggle, go, i]);
+  const x = items[i]!, next = items[i + 1], over = left <= 0, soon = left > 0 && left <= 30;
+  return <div ref={box} className="flex min-h-screen flex-col bg-night p-[4vmin] text-ivory"><div className="flex flex-wrap items-center justify-between gap-4 text-[clamp(16px,2.4vmin,30px)] font-bold"><span>{event}</span><span>Demo {i + 1} of {items.length}</span></div>
+    <div className="flex flex-1 flex-col justify-center gap-[2.5vmin] py-[3vmin]"><p className="text-[clamp(22px,4.5vmin,60px)] font-extrabold text-marigold" data-testid="stage-team">{x.team}</p><h1 className="display text-[clamp(40px,12vmin,170px)] leading-[1.02] break-words">{x.title}</h1><p className="max-w-[40ch] text-[clamp(18px,3.6vmin,46px)]">{x.line}</p></div>
+    <div className="flex flex-wrap items-end justify-between gap-6"><div><p role="timer" aria-label="Time left" className="text-[clamp(64px,22vmin,300px)] leading-none font-extrabold tabular-nums" style={{ color: over ? "#FF9B85" : soon ? "#FFB81F" : undefined }}>{mmss(left)}</p><p role="status" className="min-h-[1.5em] text-[clamp(18px,3vmin,40px)] font-bold">{over ? "Time. Please wrap up." : soon ? "Thirty seconds." : ""}</p></div><p className="text-[clamp(16px,2.6vmin,34px)]">{next ? <>Next: <strong>{next.team}</strong>. Please get ready.</> : "Last demo."}</p></div>
+    <div className="mt-[2vmin] flex flex-wrap gap-3"><button className="btn" onClick={toggle}>{on ? "Pause" : left === total ? "Start clock" : "Go on"}</button><button className="btn btn-ghost" onClick={() => go(i - 1)} disabled={!i}>Back</button><button className="btn btn-ghost" onClick={() => go(i + 1)} disabled={!next}>Next demo</button><button className="btn btn-ghost" onClick={() => go(i)}>Reset clock</button><button className="btn btn-ghost" onClick={full}>Full screen</button>{x.url ? <a className="btn btn-ghost" href={x.url} target="_blank" rel="noopener noreferrer nofollow">Open the demo</a> : null}</div></div>;
+}

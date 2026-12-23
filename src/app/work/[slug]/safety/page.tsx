@@ -1,0 +1,18 @@
+import { desc, eq, inArray } from "drizzle-orm";
+import { incidentAction } from "../../actions";
+import { AutoRefresh } from "@/components/ui/bits";
+import { ActionForm } from "@/components/ui/form";
+import { asActor, asSystem } from "@/db/client";
+import { incidentNotes, incidents, profiles } from "@/db/schema";
+import { crewPage } from "@/lib/crew";
+import { stamp } from "@/lib/time";
+const KIND: Record<string, string> = { help: "Needs a hand", medical: "Medical", conduct: "Behaviour", facility: "Broken or unsafe" };
+export default async function Safety({ params }: { params: Promise<{ slug: string }> }) {
+  /* Organisers and admins are not let in here unless they are named safety contacts. The database enforces the same rule. */
+  const { a, e } = await crewPage((await params).slug, ["safety"], { staff: false });
+  const { list, notes } = await asActor(a, async (tx) => { const list = await tx.select().from(incidents).where(eq(incidents.eventId, e.id)).orderBy(desc(incidents.createdAt)); return { list, notes: list.length ? await tx.select().from(incidentNotes).where(inArray(incidentNotes.incidentId, list.map((i) => i.id))).orderBy(incidentNotes.createdAt) : [] }; });
+  const ids = [...new Set([...list.map((i) => i.reporterId), ...notes.map((n) => n.authorId)].filter((x): x is string => !!x))], who = new Map(ids.length ? (await asSystem((tx) => tx.select({ id: profiles.id, name: profiles.name, phone: profiles.phone }).from(profiles).where(inArray(profiles.id, ids)))).map((p) => [p.id, p]) : []);
+  return <><AutoRefresh seconds={20} /><h1 className="mb-2">Safety reports</h1><div className="notice mb-6 max-w-[760px] font-normal"><strong>Danger first: call 112.</strong> Then go to the person, somewhere private. Ask what they need right now. Write what they say in their words. If the report is about you or a friend, step aside and hand it to the other safety contact.</div>
+    {list.length ? <ul className="flex flex-col gap-5">{list.sort((x, y) => Number(x.status === "closed") - Number(y.status === "closed")).map((i) => { const r = i.reporterId ? who.get(i.reporterId) : null; return <li key={i.id} className="card"><div className="flex flex-wrap items-center gap-2"><span className={`plate ${i.status === "new" ? "!bg-vermilion !text-white" : i.status === "handling" ? "!bg-marigold" : ""}`}>{i.status}</span><h2>{KIND[i.kind]}</h2><span>{stamp(i.createdAt)}{i.location ? `, ${i.location}` : ""}</span></div><p className="my-3 text-[17px] whitespace-pre-line">{i.body}</p><p>{r ? <>Reported by <strong>{r.name}</strong>. {i.contactOk ? <>They are happy to be contacted{r.phone ? <>: <a className="link" href={`tel:${r.phone}`}>{r.phone}</a></> : ""}.</> : "They asked not to be contacted about it."}</> : "The reporter's account has been deleted."}</p>
+      <ol className="my-3 flex flex-col gap-1 border-l-4 border-aqua pl-3">{notes.filter((n) => n.incidentId === i.id).map((n) => <li key={n.id}><strong>{stamp(n.createdAt)}, {n.authorId ? who.get(n.authorId)?.name : ""}:</strong> {n.body}</li>)}</ol><ActionForm action={incidentAction} submit="Add note" clearOnOk fields={[{ name: "eventId", label: "", type: "hidden", defaultValue: e.id }, { name: "id", label: "", type: "hidden", defaultValue: i.id }, { name: "note", label: "What happened next", type: "textarea", rows: 2 }, { name: "status", label: "Status", type: "select", half: true, defaultValue: i.status === "new" ? "handling" : i.status, options: [{ value: "new", label: "New" }, { value: "handling", label: "Being handled" }, { value: "closed", label: "Closed" }] }]} /></li>; })}</ul> : <p className="card">No reports. Keep this page open during the event: it checks every 20 seconds.</p>}</>;
+}
