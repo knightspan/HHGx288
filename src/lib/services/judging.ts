@@ -25,17 +25,18 @@ export async function autoAssign(actor: Actor, eventId: string) {
 }
 
 /** Everything a judge sees: their projects, table by table, without conflicts. */
-export const judgeSheet = (actor: Actor, eventId: string) => asActor(actor, async (tx) => {
+export async function judgeSheet(actor: Actor, eventId: string) {
   if (!hasRole(actor, eventId, "judge")) throw new NotAllowed();
-  const me = mustBePerson(actor);
+  const me = mustBePerson(actor), tables = await asSystem((s) => s.select({ id: teams.id, name: teams.name, table: teams.tableNumber }).from(teams).where(eq(teams.eventId, eventId)));
+  return asActor(actor, async (tx) => {
   const list = await tx.select({ a: judgeAssignments, p: projects }).from(judgeAssignments).innerJoin(projects, eq(projects.id, judgeAssignments.projectId))
     .where(and(eq(judgeAssignments.eventId, eventId), eq(judgeAssignments.judgeId, me)));
   const mine = await tx.select().from(scores).where(eq(scores.judgeId, me));
   const criteria = await tx.select().from(rubricCriteria).where(eq(rubricCriteria.eventId, eventId)).orderBy(rubricCriteria.sort);
-  const tables = await asSystem((s) => s.select({ id: teams.id, name: teams.name, table: teams.tableNumber }).from(teams).where(eq(teams.eventId, eventId)));
   const byTeam = new Map(tables.map((t) => [t.id, t]));
   return { criteria, projects: list.map(({ a, p }) => ({ ...p, team: byTeam.get(p.teamId)?.name ?? "", table: byTeam.get(p.teamId)?.table ?? null, note: a.note, scoredAt: a.submittedAt, scores: Object.fromEntries(mine.filter((s) => s.projectId === p.id).map((s) => [s.criterionId, s.value])) })).sort((a, b) => (a.table ?? 999) - (b.table ?? 999)) };
-});
+  });
+}
 
 export async function saveScores(actor: Actor, eventId: string, projectId: string, values: Record<string, number>, note: string) {
   const me = mustBePerson(actor);
