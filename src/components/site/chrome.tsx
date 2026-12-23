@@ -13,7 +13,7 @@ export async function SiteHeader() {
   const a = await getActor();
   return (
     <nav aria-label="Main" className="wrap flex !max-w-[1440px] flex-wrap items-center gap-x-[30px] pt-4 pb-2">
-      <div className="mr-auto flex items-center gap-[18px]"><HHLockup /><span aria-hidden="true" className="text-[26px] leading-none font-bold text-marigold">×</span><Two88Logo width="clamp(68px,6.2vw,90px)" sizes="90px" /></div>
+      <div className="mr-auto flex items-center gap-[18px] max-[359px]:gap-2.5"><HHLockup /><span aria-hidden="true" className="text-[26px] leading-none font-bold text-marigold">×</span><Two88Logo width="clamp(68px,6.2vw,90px)" sizes="90px" /></div>
       <div className="flex w-full flex-wrap gap-x-[15px] md:w-auto md:gap-x-[30px]">{[...NAV, ["/me", a.profileId ? "My pass" : "Find my pass"] as const, ...(isAnyStaff(a) ? [["/admin", "Admin"] as const] : [])].map(([href, label]) => <Link key={href} href={href} className="py-3 text-[16px] font-bold text-ivory no-underline hover:underline md:text-[18px]">{label}</Link>)}</div>
     </nav>
   );
@@ -24,7 +24,7 @@ export function SiteFooter() {
   return (
     <footer className="bg-vermilion text-white">
       <div className="wrap flex flex-wrap items-center gap-x-9 gap-y-2 py-6 font-bold">
-        <div className="mr-auto flex items-center gap-4"><HHLockup crownColour={C.night} /><span aria-hidden="true" className="text-2xl leading-none">×</span><Two88Logo width="clamp(68px,6vw,84px)" sizes="84px" /></div>
+        <div className="mr-auto flex items-center gap-4 max-[359px]:gap-2.5"><HHLockup crownColour={C.night} /><span aria-hidden="true" className="text-2xl leading-none">×</span><Two88Logo width="clamp(68px,6vw,84px)" sizes="84px" /></div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-5 text-[17px]">{links.map(([href, label]) => <Link key={href} href={href} className="py-2.5 text-white underline underline-offset-4">{label}</Link>)}</nav>
       </div>
       <PatternBand a={C.marigold} b={C.aqua} />

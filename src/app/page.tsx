@@ -81,7 +81,7 @@ export default async function Home() {
             <div className="flex flex-col gap-2 text-[19px] leading-[1.32]">{d.items.map(([t, x]) => <div key={x} className="flex gap-4"><strong className="flex-[0_0_76px] text-peacock">{t}</strong><span>{x}</span></div>)}</div></div>)}</div></div></section>
 
         <section id="loads" className="bg-vermilion"><div className="wrap sec"><h2 className="h2 text-center text-white">All India permit. Three loads.</h2>
-          <div className="mt-7 grid gap-x-10 gap-y-5 md:grid-cols-3">{tracks.map(([t, x], i) => <article key={t} className="flex items-center gap-5 md:flex-col md:gap-3 md:text-center"><div className="pop flex-none" style={{ "--d": `${i * .12}s` } as CSSProperties}><Medallion kind={(["eye", "tools", "drone"] as const)[i % 3]!} className="block w-[104px] md:w-[clamp(140px,13vw,180px)]" /></div>
+          <div className="mt-7 grid gap-x-10 gap-y-5 md:grid-cols-3">{tracks.map(([t, x], i) => <article key={t} className="flex items-center gap-5 max-[359px]:gap-3.5 md:flex-col md:gap-3 md:text-center"><div className="pop flex-none" style={{ "--d": `${i * .12}s` } as CSSProperties}><Medallion kind={(["eye", "tools", "drone"] as const)[i % 3]!} className="block w-[104px] max-[359px]:w-[84px] md:w-[clamp(140px,13vw,180px)]" /></div>
             <div><h3 className="text-[clamp(25px,2.4vw,32px)] leading-[1.06] text-balance text-white">{t}</h3><p className="mt-1.5 max-w-[23em] text-[18px] leading-[1.4]">{x}</p></div></article>)}</div></div></section>
 
         <section id="stop" className="on-light bg-marigold text-ink"><div className="wrap sec grid items-center gap-x-14 gap-y-7 lg:grid-cols-2">
