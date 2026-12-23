@@ -2,7 +2,7 @@
 
 Plan for about two hours, plus up to a day of waiting for email DNS. Do the steps in order. Keep everything in **test mode** until the last section.
 
-This guide follows each provider's public documentation as of December 2026. Nobody has yet run it against real accounts, so expect small differences in button names. The migrations have been rehearsed on a local Postgres set up with Supabase's roles. Please correct this file as you go.
+This guide follows each provider's public documentation as of December 2026. The preview at `hhgx288.vercel.app` was put online on 24 December 2026, so the Vercel and Supabase parts have been run for real, from the terminal. Email, payments, the bot check, Google and GitHub sign-in and the domain have not, so expect small differences there. Please correct this file as you go.
 
 ## Before you start
 
@@ -15,6 +15,18 @@ This guide follows each provider's public documentation as of December 2026. Nob
 - **Resend.** The free plan sends 100 emails a day and 3,000 a month.
 
 Write secrets straight into Vercel's settings. Never put them in chat, a document or Git.
+
+## The preview that is online now
+
+| | |
+| --- | --- |
+| Address | `https://hhgx288.vercel.app`, open to anyone. A gold bar on every page says the data is a sample |
+| Vercel | Project `hhgx288`, free plan. **Every push to `main` publishes it** |
+| Database | Supabase `hhg-preview`, free plan, Mumbai, added with `vercel integration add supabase --meta region=bom1 --billing-plan free --environment development --no-env-pull` |
+| Settings | `APP_ENV=preview`, `EMAIL_MODE=capture`, its own secrets, and `DATABASE_URL` pointing at the transaction pooler with everything after `?` removed |
+| Admin | `pnpm preview:admin` prints a link that signs in the sample admin once, within 20 minutes. It needs `.env.hosted-preview`, which is only on the machine that set this up |
+
+**Before the real launch,** make a second Supabase project and point `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` at it. Then change `APP_ENV` to `production`. Never open the site to real people on the sample database.
 
 ## 1. Database (Supabase)
 
