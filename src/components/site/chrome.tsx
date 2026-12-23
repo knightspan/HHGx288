@@ -12,9 +12,9 @@ const NAV = [["/events", "Events"], ["/venue", "Venue"], ["/partners", "Partners
 export async function SiteHeader() {
   const a = await getActor();
   return (
-    <nav aria-label="Main" className="wrap flex !max-w-[1440px] flex-wrap items-center gap-x-[30px] gap-y-2 pt-5 pb-3">
+    <nav aria-label="Main" className="wrap flex !max-w-[1440px] flex-wrap items-center gap-x-[30px] pt-4 pb-2">
       <div className="mr-auto flex items-center gap-[18px]"><HHLockup /><span aria-hidden="true" className="text-[26px] leading-none font-bold text-marigold">×</span><Two88Logo width="clamp(68px,6.2vw,90px)" sizes="90px" /></div>
-      {[...NAV, ["/me", a.profileId ? "My pass" : "Find my pass"] as const, ...(isAnyStaff(a) ? [["/admin", "Admin"] as const] : [])].map(([href, label]) => <Link key={href} href={href} className="py-3 text-[18px] font-bold text-ivory no-underline hover:underline">{label}</Link>)}
+      <div className="flex w-full flex-wrap gap-x-[15px] md:w-auto md:gap-x-[30px]">{[...NAV, ["/me", a.profileId ? "My pass" : "Find my pass"] as const, ...(isAnyStaff(a) ? [["/admin", "Admin"] as const] : [])].map(([href, label]) => <Link key={href} href={href} className="py-3 text-[16px] font-bold text-ivory no-underline hover:underline md:text-[18px]">{label}</Link>)}</div>
     </nav>
   );
 }
@@ -27,12 +27,14 @@ export function SiteFooter() {
         <div className="mr-auto flex items-center gap-4"><HHLockup crownColour={C.night} /><span aria-hidden="true" className="text-2xl leading-none">×</span><Two88Logo width="clamp(68px,6vw,84px)" sizes="84px" /></div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-5 text-[17px]">{links.map(([href, label]) => <Link key={href} href={href} className="py-2.5 text-white underline underline-offset-4">{label}</Link>)}</nav>
       </div>
-      <div className="bg-[#08090b] text-[#d4d4d6]"><div className="wrap flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pt-8 pb-16">
-        <div className="w-full max-w-[660px]"><p className="mb-4 text-[18px]">A collaboration with</p>
-          <a href={CREDITS.with} target="_blank" rel="noopener noreferrer" className="block"><AurixysName className="w-full" /><span className="sr-only"> (opens in a new tab)</span></a></div>
-        <div><p className="text-[18px]">Website built by</p><p className="text-[22px] font-bold text-white">{CREDITS.builder}</p>
-          <p className="flex gap-x-6">{([["LinkedIn", CREDITS.linkedin], ["X", CREDITS.x]] as const).filter(([, href]) => href).map(([label, href]) => (
-            <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center font-bold text-white underline underline-offset-4">{label}<span className="sr-only"> profile of {CREDITS.builder} (opens in a new tab)</span></a>))}</p></div>
+      <PatternBand a={C.marigold} b={C.aqua} />
+      <div className="bg-night text-ivory"><div className="wrap pt-8 pb-16">
+        <p className="mb-3 text-[20px] font-bold text-rose">A collaboration with</p>
+        <a href={CREDITS.site} target="_blank" rel="noopener noreferrer" className="block w-full max-w-[720px]"><AurixysName className="w-full" /><span className="sr-only"> (opens in a new tab)</span></a>
+        <ul aria-label="The Aurixys team" className="mt-7 grid gap-x-9 gap-y-4 md:grid-cols-3">{CREDITS.team.map((m, i) => (
+          <li key={m.name} className="border-t-[5px] pt-2.5" style={{ borderColor: [C.marigold, C.aqua, C.rose][i % 3] }}><p className="display text-[25px] leading-tight">{m.name}</p>
+            <p className="flex flex-wrap items-center gap-x-5 text-[17px]">{([["LinkedIn", m.linkedin], ["X", m.x]] as const).filter(([, href]) => href).map(([label, href]) => (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center font-bold text-marigold underline underline-offset-4">{label}<span className="sr-only"> profile of {m.name} (opens in a new tab)</span></a>))}{m.note ? <span>{m.note}</span> : null}</p></li>))}</ul>
       </div></div>
     </footer>
   );

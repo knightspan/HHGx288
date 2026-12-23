@@ -67,6 +67,18 @@ export function CrownPanel({ title, children, bg, fg = C.ivory, accent, delay = 
   );
 }
 export const Road = () => <div aria-hidden="true" data-loops className="flex h-14 items-center overflow-hidden border-t-[6px] border-marigold bg-ink"><div className="road h-[9px] w-[calc(100%+130px)] flex-none" style={{ background: `repeating-linear-gradient(90deg,${C.ivory} 0 70px,transparent 70px 130px)` }} /></div>;
-/** The name AURIXYS, as its owner sets it. */
-export const AurixysName = ({ className = "" }: P) => <svg role="img" aria-label="Aurixys" viewBox={AURIXYS.viewBox} fill="currentColor" className={`block h-auto ${className}`}><path d={AURIXYS.d} /></svg>;
+/** The name AURIXYS in its own letters, painted like the truck: gold, a red edge, and a light that runs across it. */
+export function AurixysName({ className = "" }: P) {
+  const id = `ax${useId().replace(/[^\w]/g, "")}`, [x, y, w, h] = AURIXYS.viewBox.split(" ").map(Number) as [number, number, number, number];
+  return (
+    <svg data-loops role="img" aria-label="Aurixys" viewBox={`${x} ${y} ${w + 60} ${h + 60}`} className={`block h-auto ${className}`}>
+      <defs><path id={id} d={AURIXYS.d} /><clipPath id={`${id}c`}><use href={`#${id}`} /></clipPath>
+        <linearGradient id={`${id}g`} x2="0" y2="1"><stop stopColor={C.ivory} /><stop offset=".5" stopColor={C.marigold} /><stop offset="1" stopColor={C.orange} /></linearGradient>
+        <linearGradient id={`${id}s`}><stop stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".95" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient></defs>
+      {[48, 36, 24, 12].map((n) => <use key={n} href={`#${id}`} x={n} y={n} fill={C.vermilion} />)}
+      <use href={`#${id}`} fill={`url(#${id}g)`} />
+      <g clipPath={`url(#${id}c)`}><g className="shine"><rect x={x - 1300} y={y - 40} width="800" height={h + 80} fill={`url(#${id}s)`} transform="skewX(-18)" /></g></g>
+    </svg>
+  );
+}
 export { C } from "./draw";
