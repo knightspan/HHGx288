@@ -59,6 +59,8 @@ These cost money, affect people's privacy or make a promise in public. The build
 | Decision | Why | Undo |
 | --- | --- | --- |
 | No `loading.tsx` files. A thin bar shows that the next page is loading. | With a loading file, missing and private pages answered 200 instead of 404. | Easy |
+| Links never load the next page early | Next.js does that by default. Here it cost about thirty requests for each page view, and almost every page is made for one person. | Easy |
+| A database call inside another one is an error outside production | Enough of them at once would wait for each other forever. The tests now find any new one. | Easy |
 | Opening an emailed link ends any earlier session that only typed that address | Nobody can keep a session on somebody else's address by typing it first. | Do not |
 | Our own session cookie. Supabase is used only to prove a Google or GitHub address. | Pass links and helper links need the same session as sign-in. One cookie is simpler than two systems. | Medium |
 | Row-level security uses an `app_user` role. The server switches to it for each person. Supabase's public Data API is closed. | The same rules hold on a laptop, in tests and in production. | Medium |

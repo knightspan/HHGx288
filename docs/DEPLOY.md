@@ -47,6 +47,8 @@ Write secrets straight into Vercel's settings. Never put them in chat, a documen
    | `DATABASE_URL` | The **transaction pooler** address |
    | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Supabase > Project Settings > API Keys |
 
+   Also set `ENABLE_EXPERIMENTAL_COREPACK` to `1`. It makes Vercel use the exact pnpm version named in `package.json`. In the first build log, check that the pnpm line says 12.
+
 3. For **Preview**, use `APP_ENV=preview` and a **second** Supabase project. Never point a preview at the live database.
 4. Deploy, then open `/api/health`. It should answer with `ok`.
 

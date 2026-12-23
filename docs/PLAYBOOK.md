@@ -76,7 +76,7 @@ The bold lines are the public schedule on the approved page. The rest is for cre
 | **7:30 pm pledges, one minute each** | **10 am review one: cut the scope in half** | 9:30 am review three: does the demo run twice? |
 | **9 pm build begins** | 1 pm lunch, mentor slots | **11 am code freeze** |
 | 1 am quiet hours. Night watch on. | **5 pm doubles hour** | **12 noon judging at your table**, then lunch |
-| | 7:30 pm dinner | **3 pm demo night: eight teams, four minutes each** |
+| | 8 pm dinner | **3 pm demo night: eight teams, four minutes each** |
 | | **9 pm review two: a real user** | **5 pm awards.** Who kept their pledge? |
 
 **The go or no-go list is not decoration.** Partner money, safe overnight occupancy in writing, enough strong applications, a network test with 50 devices, and one named operations lead. If occupancy is missing, applications do not open.
