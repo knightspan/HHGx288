@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Mukta, Rozha_One } from "next/font/google";
+import { Suspense } from "react";
+import { NavWait } from "@/components/ui/nav-wait";
 import { env } from "@/lib/env";
 import "./globals.css";
 
@@ -15,5 +17,5 @@ export const viewport: Viewport = { themeColor: "#11143F", width: "device-width"
 export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en-IN" className={`${rozha.variable} ${mukta.variable}`}><body>{children}</body></html>;
+  return <html lang="en-IN" className={`${rozha.variable} ${mukta.variable}`}><body>{children}<Suspense fallback={null}><NavWait /></Suspense></body></html>;
 }

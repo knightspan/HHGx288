@@ -76,9 +76,11 @@
 .metro { animation: metro 13s linear infinite; } .bx { animation: bx 1.1s linear infinite alternate; } .by { animation: by .55s cubic-bezier(.2, .6, .4, 1) infinite alternate; }
 .hitl { animation: hl 2.2s ease-out infinite; } .hitr { animation: hr 2.2s ease-out infinite; }
 [data-loops="off"] *, [data-loops="off"] { animation-play-state: paused !important; }
+.nav-wait { animation: nav-wait 6s cubic-bezier(.1, .7, .2, 1) both; }
 @media (prefers-reduced-motion: reduce) {
-  .spin, .b0, .b1, .b2, .sway, .idle, .road, .go, .metro, .bx, .by, .hitl, .hitr { animation: none; }
+  .nav-wait, .spin, .b0, .b1, .b2, .sway, .idle, .road, .go, .metro, .bx, .by, .hitl, .hitr { animation: none; }
   .metro { transform: translateX(240px); } .wait { opacity: 1; }
 }
+@keyframes nav-wait { from { transform: scaleX(.04); } to { transform: scaleX(.92); } }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media print { .no-print { display: none !important; } }
