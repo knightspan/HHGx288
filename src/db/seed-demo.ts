@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { isProduction } from "../lib/env";
 import { settingsFor } from "../lib/event-settings";
 import { newToken, readableCode, sha256 } from "../lib/tokens";
@@ -39,7 +39,11 @@ export async function seedDemo() {
       const [t] = await tx.insert(s.tickets).values({ eventId, profileId, registrationId: r!.id, code, codeHash: sha256(code) }).returning();
       if (status === "checked_in") await tx.insert(s.checkIns).values({ eventId, ticketId: t!.id, clientId: crypto.randomUUID(), scannedAt: new Date() });
     };
-    for (let i = 0; i < 50; i++) await place(meetup.id, P[i]!.id, i < 46 ? "confirmed" : "waitlisted", i);
+    /* The meetup still has a few places. The hackathon is full, with a waitlist. Two people have missed events before, so they need approval. */
+    for (let i = 0; i < 44; i++) await place(meetup.id, P[i]!.id, "confirmed", i);
+    for (let i = 0; i < 54; i++) await place(hack.id, P[i]!.id, i < 50 ? "confirmed" : "waitlisted", i);
+    await tx.insert(s.registrations).values([112, 113].map((n) => ({ eventId: meetup.id, profileId: P[n]!.id, status: "pending" as const, building: pick(THINGS, n) })));
+    await tx.update(s.profiles).set({ noShowCount: 2 }).where(inArray(s.profiles.id, [P[112]!.id, P[113]!.id]));
     await tx.insert(s.demoProposals).values(P.slice(0, 7).map((p, i) => ({ eventId: meetup.id, profileId: p.id, title: `Demo ${i + 1}: ${pick(THINGS, i)}`, summary: "Placeholder proposal. It runs, and it will be shown live.", link: "https://example.com/build" })));
 
     /* A finished hackathon, so projects, judging and results have something to show. */
@@ -65,6 +69,7 @@ export async function seedDemo() {
         await tx.insert(s.scores).values(criteria.map((c, k) => ({ judgeId: judge.id, projectId: p!.id, criterionId: c.id, value: 1 + ((t * 7 + j * (t % 2) + k * t) % 5) })));
       }
     }
+    for (const [i, n] of [4, 7, 2, 6, 9].entries()) await tx.update(s.projects).set({ isFinalist: true, demoOrder: i + 1 }).where(eq(s.projects.id, projectIds[n]!));
     await tx.insert(s.awards).values([{ eventId: old!.id, projectId: projectIds[4]!, title: "Demo award: first", citation: "Placeholder citation.", sort: 1 }, { eventId: old!.id, projectId: projectIds[7]!, title: "Demo award: craft", citation: "Placeholder citation.", sort: 2 }]);
     await tx.update(s.events).set({ resultsPublishedAt: new Date() }).where(eq(s.events.id, old!.id));
 
