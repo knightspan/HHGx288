@@ -1,0 +1,52 @@
+/* Every email the system can send. Short and plain. Organisers can override subject and body per event in admin.
+   Money, safety and decisions are stated flatly: no jokes in these. */
+export interface Template { name: string; subject: string; body: string; action?: string; category: "essential" | "marketing" }
+const essential = "essential" as const;
+
+export const TEMPLATES = {
+  sign_in: { name: "Sign-in link", category: essential, subject: "Your sign-in link", action: "Sign in",
+    body: "Use this link to sign in. It works once and expires in 20 minutes.\n\nIf you did not ask for it, you can ignore this email." },
+  rsvp_confirmed: { name: "RSVP confirmed", category: essential, subject: "You have a place: {{event}}", action: "Open my pass",
+    body: "Hi {{name}},\n\nYour place at {{event}} is confirmed.\n\n{{when}}\n{{where}}\n\nYour pass has the QR code we scan at the door. You do not need an account: this link is your key, so keep this email.\n\nIf you cannot come, free your place from the same page. Somebody is waiting for it." },
+  rsvp_pending: { name: "RSVP needs approval", category: essential, subject: "We are checking your RSVP: {{event}}", action: "See my RSVP",
+    body: "Hi {{name}},\n\nWe have your RSVP for {{event}}. An organiser will look at it because an earlier place went unused. We will email you either way." },
+  waitlisted: { name: "Waitlisted", category: essential, subject: "You are on the waitlist: {{event}}", action: "See my place in the queue",
+    body: "Hi {{name}},\n\n{{event}} is full, and you are on the waitlist. When a place opens we offer it in order, by email, with a time limit." },
+  place_offered: { name: "Place offered", category: essential, subject: "A place opened up: {{event}}", action: "Take the place",
+    body: "Hi {{name}},\n\nA place at {{event}} is yours if you take it by {{deadline}}. After that it goes to the next person." },
+  application_received: { name: "Application received", category: essential, subject: "We have your application: {{event}}", action: "View my application",
+    body: "Hi {{name}},\n\nYour application for {{event}} is in. Two builders will read it without seeing your name, email or city.\n\nWe will email you with a decision, whichever way it goes." },
+  accepted: { name: "Accepted", category: essential, subject: "You are in: {{event}}", action: "Confirm my seat",
+    body: "Hi {{name}},\n\nThe reviewers read your build and want you in the room for {{event}}.\n\nConfirm your seat by {{deadline}}. {{deposit}}\n\nIf you do not confirm by then, the seat goes to the next person on the waitlist." },
+  application_waitlisted: { name: "Application waitlisted", category: essential, subject: "You are on the waitlist: {{event}}", action: "View my application",
+    body: "Hi {{name}},\n\nWe have more strong applications than beds and tables for {{event}}. You are on the waitlist. If a seat opens we will email you and hold it for you." },
+  declined: { name: "Declined", category: essential, subject: "About your application: {{event}}",
+    body: "Hi {{name}},\n\nWe could not offer you a seat at {{event}}. There were more good builds than seats, and this is not a verdict on yours.\n\nThe next event is open to you on the same terms, and nobody will hold this against you." },
+  deposit_received: { name: "Seat confirmed", category: essential, subject: "Your seat is confirmed: {{event}}", action: "Open my pass",
+    body: "Hi {{name}},\n\nYour seat at {{event}} is confirmed. {{deposit}}\n\n{{when}}\n{{where}}\n\nYour pass has the QR code we scan at the door." },
+  deposit_reminder: { name: "Deposit reminder", category: essential, subject: "Confirm your seat by {{deadline}}", action: "Confirm my seat",
+    body: "Hi {{name}},\n\nYour seat at {{event}} is held until {{deadline}}. After that it goes to the waitlist.\n\nIf the deposit is a problem, reply to this email and ask for a waiver." },
+  logistics: { name: "Logistics form", category: essential, subject: "Beds, food and arrival: {{event}}", action: "Fill in the form",
+    body: "Hi {{name}},\n\nTell us when you arrive, what you eat and whether you need a bed. It takes two minutes.\n\nHealth, access and emergency details are seen only by the organisers of this event and are deleted 30 days after it ends." },
+  reminder: { name: "Event reminder", category: essential, subject: "{{countdown}}: {{event}}", action: "Open my pass, or free my place",
+    body: "Hi {{name}},\n\n{{event}} is {{countdown_text}}.\n\n{{when}}\n{{where}}\n\nCannot come? Open your pass and free the place. It takes one tap and lets somebody in from the waitlist." },
+  announcement: { name: "Announcement", category: essential, subject: "{{title}}", action: "Open the live page", body: "{{body}}" },
+  submission_received: { name: "Submission received", category: essential, subject: "Submitted: {{project}}", action: "View the project",
+    body: "Hi {{name}},\n\n{{project}} is submitted for {{event}}. You can keep editing until {{deadline}}. Stay at your table for judging: every team gets a visit." },
+  results: { name: "Results", category: essential, subject: "Results are out: {{event}}", action: "See the results",
+    body: "Hi {{name}},\n\nThe results for {{event}} are published, along with every project that was submitted." },
+  refund_sent: { name: "Refund sent", category: essential, subject: "Your deposit is on its way back", action: "Open my pass",
+    body: "Hi {{name}},\n\nWe have refunded your {{amount}} deposit for {{event}}. Banks usually take 5 to 7 working days to show it." },
+  feedback: { name: "Feedback", category: essential, subject: "Three questions about {{event}}", action: "Answer three questions",
+    body: "Hi {{name}},\n\nThank you for coming to {{event}}. What was best, what should we fix, and who did you meet? It takes one minute and we read every answer." },
+  certificate: { name: "Certificate", category: essential, subject: "Your certificate: {{event}}", action: "Download my certificate",
+    body: "Hi {{name}},\n\nYour attendance certificate for {{event}} is ready. It carries a link that anyone can use to check it is real." },
+  event_cancelled: { name: "Event cancelled", category: essential, subject: "Cancelled: {{event}}", action: "Open my pass",
+    body: "Hi {{name}},\n\n{{event}} is cancelled. {{reason}}\n\nIf you paid a deposit, it will be refunded in full." },
+  team_message: { name: "Team message", category: essential, subject: "{{sender}} wants to build with you", action: "Reply on the site",
+    body: "Hi {{name}},\n\n{{sender}} sent you a message about {{event}}:\n\n{{message}}\n\nReply on the site. Neither of you sees the other's email or phone number." },
+  next_event: { name: "Next event", category: "marketing", subject: "Next up: {{event}}", action: "See the event",
+    body: "Hi {{name}},\n\n{{tagline}}\n\n{{when}}\n{{where}}" },
+} satisfies Record<string, Template>;
+
+export type TemplateKey = keyof typeof TEMPLATES;
