@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { isProduction } from "./lib/env";
 
 /* Security headers on every page. A fresh nonce per request means only our own scripts run. */
 export function proxy(request: NextRequest) {
@@ -23,7 +24,7 @@ export function proxy(request: NextRequest) {
   /* Pass links carry a secret in the address, so no other site is told where a visitor came from. */
   res.headers.set("Referrer-Policy", "same-origin");
   res.headers.set("Permissions-Policy", "camera=(self), microphone=(), geolocation=(), payment=(self \"https://checkout.razorpay.com\")");
-  if (process.env.APP_ENV === "production") res.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains");
+  if (isProduction) res.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains");
   return res;
 }
 export const config = { matcher: [{ source: "/((?!_next/static|_next/image|art/|logos/|icon|sw.js|api/webhooks).*)" }] };

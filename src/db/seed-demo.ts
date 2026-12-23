@@ -1,5 +1,5 @@
 import { eq, inArray, sql } from "drizzle-orm";
-import { isProduction } from "../lib/env";
+import { databaseIsLocal, env, isProduction } from "../lib/env";
 import { settingsFor } from "../lib/event-settings";
 import { newToken, readableCode, sha256 } from "../lib/tokens";
 import { asSystem } from "./client";
@@ -13,6 +13,8 @@ const THINGS = ["a queue that never drops a job", "a line judge made from an old
 
 export async function seedDemo() {
   if (isProduction) throw new Error("The demo seed is blocked in production.");
+  /* A laptop is in development mode even when DATABASE_URL points at the live database. */
+  if (!databaseIsLocal && env.APP_ENV !== "preview") throw new Error("This database is not on your machine. For a preview database, set APP_ENV=preview first. Never do this with the live one.");
   await seedBase();
   await asSystem(async (tx) => {
     if ((await tx.select().from(s.profiles).where(eq(s.profiles.email, "demo.admin@example.com"))).length) return;

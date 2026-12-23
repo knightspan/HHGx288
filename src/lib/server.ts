@@ -9,7 +9,7 @@ import { reportError } from "../adapters/errors";
 import { underLimit } from "../adapters/rate-limit";
 import { type Actor, isAnyStaff, isStaff } from "./actor";
 import { StateError } from "./domain/application-state";
-import { isProduction } from "./env";
+import { env } from "./env";
 import { NotAllowed, UserError } from "./errors";
 import { actorFromSession } from "./services/access";
 import { drainEmails } from "./services/mail";
@@ -17,7 +17,7 @@ import { drainEmails } from "./services/mail";
 export const COOKIE = "hh_session";
 export const getActor = cache(async (): Promise<Actor> => actorFromSession((await cookies()).get(COOKIE)?.value));
 export async function setSessionCookie(token: string, expires = new Date(Date.now() + 30 * 86_400_000)) {
-  (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: "lax", secure: isProduction, path: "/", expires });
+  (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: "lax", secure: env.SITE_URL.startsWith("https:"), path: "/", expires });
 }
 export async function clearSessionCookie() { (await cookies()).delete(COOKIE); }
 export const clientIp = async () => ((await headers()).get("x-forwarded-for") ?? "local").split(",")[0]!.trim();

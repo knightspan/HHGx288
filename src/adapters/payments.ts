@@ -1,13 +1,14 @@
-import { env, isProduction } from "../lib/env";
+import { env, isLocalCopy } from "../lib/env";
 import { hmac, newToken, sameText } from "../lib/tokens";
 
 /* Razorpay over its REST API, or a local fake when no keys are set. The fake sends signed webhooks to the same
-   endpoint as the real service, so local work exercises the real confirmation path. */
+   endpoint as the real service, so local work exercises the real confirmation path. The fake's secret is public on GitHub,
+   so no hosted copy accepts it. */
 export const paymentsAreFake = () => !env.RAZORPAY_KEY_ID;
 const FAKE_SECRET = "local-webhook-secret";
 
 function assertSafe() {
-  if (paymentsAreFake() && isProduction) throw new Error("Razorpay keys are missing in production.");
+  if (paymentsAreFake() && !isLocalCopy) throw new Error("Razorpay keys are missing.");
   if (env.RAZORPAY_KEY_ID?.startsWith("rzp_live_") && env.ALLOW_LIVE_PAYMENTS !== "yes") throw new Error("Live Razorpay keys are blocked. Set ALLOW_LIVE_PAYMENTS=yes only when the owner has approved it.");
 }
 async function call<T>(path: string, init: { method?: string; body?: unknown; headers?: Record<string, string> } = {}): Promise<T> {
@@ -26,7 +27,7 @@ export async function createOrder(o: { amountPaise: number; receipt: string }): 
 }
 
 export function verifyWebhook(rawBody: string, signature: string): boolean {
-  const secret = paymentsAreFake() && !isProduction ? FAKE_SECRET : env.RAZORPAY_WEBHOOK_SECRET;
+  const secret = paymentsAreFake() && isLocalCopy ? FAKE_SECRET : env.RAZORPAY_WEBHOOK_SECRET;
   return !!secret && sameText(hmac(rawBody, secret), signature);
 }
 

@@ -7,6 +7,7 @@ import { connect } from "node:net";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import postgres from "postgres";
+import { databaseTls, onThisMachine as isLocal } from "../src/db/tls";
 
 export const PORT = 54388;
 export const localUrl = (name: string) => `postgresql://postgres:postgres@127.0.0.1:${PORT}/${name}`;
@@ -38,11 +39,9 @@ export async function ensureDatabase(name: string, fresh = false) {
 }
 
 export async function runMigrations(url: string) {
-  const c = postgres(url, { max: 1, onnotice: () => {}, prepare: false });
+  const c = postgres(url, { ...databaseTls(url), max: 1, onnotice: () => {}, prepare: false });
   try { await migrate(drizzle(c), { migrationsFolder: "./drizzle" }); } finally { await c.end(); }
 }
-
-const isLocal = (url: string) => ["127.0.0.1", "localhost"].includes(new URL(url).hostname);
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const command = process.argv[2];

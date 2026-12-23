@@ -4,13 +4,14 @@ import { sql } from "drizzle-orm";
 import postgres from "postgres";
 import { env } from "../lib/env";
 import * as schema from "./schema";
+import { databaseTls } from "./tls";
 
 type Db = PostgresJsDatabase<typeof schema>;
 export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 const globalDb = globalThis as unknown as { __hhgSql?: ReturnType<typeof postgres> };
 /* prepare: false because Supabase's transaction pooler (port 6543) does not support prepared statements. */
-const client = (globalDb.__hhgSql ??= postgres(env.DATABASE_URL, { prepare: false, max: 10, idle_timeout: 20, onnotice: () => {} }));
+const client = (globalDb.__hhgSql ??= postgres(env.DATABASE_URL, { ...databaseTls(env.DATABASE_URL), prepare: false, max: 10, idle_timeout: 20, onnotice: () => {} }));
 
 export const db: Db = drizzle(client, { schema });
 export const closeDb = () => client.end({ timeout: 2 });
