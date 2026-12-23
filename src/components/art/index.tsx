@@ -75,7 +75,7 @@ export function AurixysName({ className = "" }: P) {
       <defs><path id={id} d={AURIXYS.d} /><clipPath id={`${id}c`}><use href={`#${id}`} /></clipPath>
         <linearGradient id={`${id}g`} x2="0" y2="1"><stop stopColor={C.ivory} /><stop offset=".5" stopColor={C.marigold} /><stop offset="1" stopColor={C.orange} /></linearGradient>
         <linearGradient id={`${id}s`}><stop stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".95" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient></defs>
-      {[48, 36, 24, 12].map((n) => <use key={n} href={`#${id}`} x={n} y={n} fill={C.vermilion} />)}
+      {Array.from({ length: 12 }, (_, i) => 48 - i * 4).map((n) => <use key={n} href={`#${id}`} x={n} y={n} fill={C.vermilion} />)}
       <use href={`#${id}`} fill={`url(#${id}g)`} />
       <g clipPath={`url(#${id}c)`}><g className="shine"><rect x={x - 1300} y={y - 40} width="800" height={h + 80} fill={`url(#${id}s)`} transform="skewX(-18)" /></g></g>
     </svg>
