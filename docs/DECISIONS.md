@@ -78,7 +78,7 @@ These cost money, affect people's privacy or make a promise in public. The build
 | On a phone, the city signs and the three crown cards are strips you swipe | Shorter page, and the next card peeks in to show there is more. | Easy |
 | The ball that rolls along the bottom starts on the truck and is served by its two roof paddles. It follows the scroll. | Nobody has to wait for it, and it takes no extra scrolling. With reduced motion it stays still. | Easy |
 | The Aurixys name keeps its own letters but wears this site's gold and red | The owner found the original grey on black out of place here. | Easy |
-| A preview copy shows a thin bar on every page: sample people and numbers, do not enter real details | It can be opened by anyone, so nobody should mistake it for the real site or leave personal data in it. The live site never shows it. | Easy |
+| The public preview carries no notice that its people and numbers are samples | The owner asked for the bar to go on 24 December 2026. The sample people are still named "Demo". Clear anything visitors type in before the real launch. | Easy |
 | The night sky is a still SVG file, and the metro train is its own small layer over it | Faster first paint. With the train inside the picture, the browser redrew the whole skyline for every frame. | Easy |
 
 Measured on 23 December 2026 on the production build, in Chrome imitating a phone four times slower than a laptop on 1.6 Mbps: main content in 1.0 to 1.6 seconds, no layout shift, taps answered in 152 ms or less. This is a simulation. Check a real mid-range phone before launch.

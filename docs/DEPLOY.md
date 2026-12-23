@@ -20,7 +20,7 @@ Write secrets straight into Vercel's settings. Never put them in chat, a documen
 
 | | |
 | --- | --- |
-| Address | `https://hhgx288.vercel.app`, open to anyone. A gold bar on every page says the data is a sample |
+| Address | `https://hhgx288.vercel.app`, open to anyone. The people and numbers in it are samples |
 | Vercel | Project `hhgx288`, free plan. **Every push to `main` publishes it** |
 | Database | Supabase `hhg-preview`, free plan, Mumbai, added with `vercel integration add supabase --meta region=bom1 --billing-plan free --environment development --no-env-pull` |
 | Settings | `APP_ENV=preview`, `EMAIL_MODE=capture`, its own secrets, and `DATABASE_URL` pointing at the transaction pooler with everything after `?` removed |

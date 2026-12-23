@@ -17,5 +17,5 @@ export const viewport: Viewport = { themeColor: "#11143F", width: "device-width"
 export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en-IN" className={`${rozha.variable} ${mukta.variable}`}><body>{env.APP_ENV === "preview" ? <aside aria-label="About this preview" className="bg-marigold px-4 py-1.5 text-center text-[16px] leading-snug font-bold text-ink">Preview with sample people and numbers. Please do not enter real details.</aside> : null}{children}<Suspense fallback={null}><NavWait /></Suspense></body></html>;
+  return <html lang="en-IN" className={`${rozha.variable} ${mukta.variable}`}><body>{children}<Suspense fallback={null}><NavWait /></Suspense></body></html>;
 }
