@@ -35,7 +35,9 @@ export function readEnv(raw: Record<string, string | undefined>) {
   const own = raw.VERCEL_ENV === "preview" ? raw.VERCEL_BRANCH_URL || raw.VERCEL_URL : raw.VERCEL_PROJECT_PRODUCTION_URL || raw.VERCEL_URL;
   const useOwn = onVercel && !!own && (!given.SITE_URL || onThisMachine(given.SITE_URL));
   const SITE_URL = (useOwn ? `https://${own}` : given.SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
-  return { ...given, APP_ENV, SITE_URL };
+  /* Turnstile if it has a key. Otherwise Vercel's own check, which needs no account and only runs there. */
+  const BOT_CHECK: "turnstile" | "vercel" | "none" = given.TURNSTILE_SECRET_KEY ? "turnstile" : onVercel ? "vercel" : "none";
+  return { ...given, APP_ENV, SITE_URL, BOT_CHECK };
 }
 export type Env = ReturnType<typeof readEnv>;
 
@@ -55,7 +57,7 @@ export function missingSettings(e: Env): string[] {
   need(e.APP_SECRET, "APP_SECRET: private links cannot be made or opened");
   if (live) {
     need(e.CRON_SECRET, "CRON_SECRET: reminders, seat deadlines and data deletion do not run");
-    need(e.NEXT_PUBLIC_TURNSTILE_SITE_KEY && e.TURNSTILE_SECRET_KEY, "NEXT_PUBLIC_TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY: the RSVP, application, partner and sign-in forms refuse everybody");
+    need(e.BOT_CHECK === "vercel" || (e.NEXT_PUBLIC_TURNSTILE_SITE_KEY && e.TURNSTILE_SECRET_KEY), "NEXT_PUBLIC_TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY: the RSVP, application, partner and sign-in forms refuse everybody");
     need(e.NEXT_PUBLIC_SUPABASE_URL && e.SUPABASE_SECRET_KEY, "NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY: images cannot be uploaded");
     need(e.EMAIL_MODE === "live" && e.RESEND_API_KEY, "EMAIL_MODE=live and RESEND_API_KEY: emails are recorded, not sent");
     need(e.RAZORPAY_KEY_ID && e.RAZORPAY_KEY_SECRET && e.RAZORPAY_WEBHOOK_SECRET, "RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET: deposits cannot be paid");

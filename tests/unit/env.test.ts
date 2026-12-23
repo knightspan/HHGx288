@@ -37,8 +37,12 @@ describe("the site's own address", () => {
 describe("missing settings", () => {
   const names = (raw: Record<string, string>) => missingSettings(readEnv(raw)).map((m) => m.split(":")[0]);
   it("asks nothing of a laptop", () => expect(names({})).toEqual([]));
-  it("lists what an empty live copy needs", () => expect(names(live)).toEqual(["DATABASE_URL", "APP_SECRET", "CRON_SECRET", "NEXT_PUBLIC_TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY",
+  it("lists what an empty live copy needs", () => expect(names(live)).toEqual(["DATABASE_URL", "APP_SECRET", "CRON_SECRET",
     "NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY", "EMAIL_MODE=live and RESEND_API_KEY", "RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET"]));
+  it("needs Turnstile only away from Vercel", () => {
+    expect(names({ ...built, SITE_URL: "https://house.example" })).toContain("NEXT_PUBLIC_TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY");
+    expect([readEnv(live).BOT_CHECK, readEnv({ ...live, TURNSTILE_SECRET_KEY: "x" }).BOT_CHECK, readEnv({}).BOT_CHECK, readEnv(built).BOT_CHECK]).toEqual(["vercel", "turnstile", "none", "none"]);
+  });
   it("never prints a value", () => expect(missingSettings(readEnv({ ...live, TURNSTILE_SECRET_KEY: "hush", RAZORPAY_KEY_SECRET: "quiet" })).join()).not.toMatch(/hush|quiet/));
 });
 

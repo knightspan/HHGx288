@@ -67,7 +67,7 @@ export const uuid = z.uuid("That link is not valid.");
 
 /** Only paths on this site. Stops a link in an email from being turned into a redirect to somewhere else. */
 export const safeNext = (v: string | null | undefined, fallback = "/me") => (v && /^\/(?![/\\])[\w\-/.?=&%#~]*$/.test(v) ? v : fallback);
-/** Turnstile check for forms that visitors can use. */
+/** For forms that visitors can use. A new page that uses this must also be listed in instrumentation-client.ts. */
 export async function mustBeHuman(form: FormData) {
   if (!(await isHuman(String(form.get("cf-turnstile-response") ?? "") || null, await clientIp()))) throw new UserError("We could not confirm that you are human. Please try again.");
 }

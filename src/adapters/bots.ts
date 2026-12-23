@@ -1,6 +1,10 @@
 import { env, isProduction } from "../lib/env";
-/** Cloudflare Turnstile. Without keys it passes in development and refuses in production. */
+import { reportError } from "./errors";
+/** Is a person sending this form? Vercel's check when hosted there, or Cloudflare Turnstile if it has keys. With neither, it passes in development and refuses in production. */
 export async function isHuman(token: string | null, ip: string | null): Promise<boolean> {
+  if (env.BOT_CHECK === "vercel") {
+    try { const { checkBotId } = await import("botid/server"); return !(await checkBotId()).isBot; } catch (e) { await reportError(e, { where: "bot check" }); return false; }
+  }
   if (!env.TURNSTILE_SECRET_KEY) return !isProduction;
   if (!token) return false;
   try {
