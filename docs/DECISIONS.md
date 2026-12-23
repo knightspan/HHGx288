@@ -64,6 +64,9 @@ These cost money, affect people's privacy or make a promise in public. The build
 | Opening an emailed link ends any earlier session that only typed that address | Nobody can keep a session on somebody else's address by typing it first. | Do not |
 | Our own session cookie. Supabase is used only to prove a Google or GitHub address. | Pass links and helper links need the same session as sign-in. One cookie is simpler than two systems. | Medium |
 | Row-level security uses an `app_user` role. The server switches to it for each person. Supabase's public Data API is closed. | The same rules hold on a laptop, in tests and in production. | Medium |
+| A built copy counts as production unless `APP_ENV` says otherwise, and a public copy never runs in development mode | The `/dev` pages let anybody sign in as an admin. One forgotten setting must not open them. | Do not |
+| Database connections to another machine are always encrypted | They carry personal details. | Do not |
+| `pnpm make-admin` also prints a link that signs the person in once | Somebody has to get in before email is set up. Only a person who already holds the database password can run it. | Easy |
 | Local Postgres comes from the `embedded-postgres` package | No Docker needed, and a new clone runs in minutes. | Easy |
 | TypeScript 6, not 7 | The lint and framework tools support it today. | Easy |
 | Extra application moves beyond the spec: `waitlisted → accepted`, `waitlisted → declined`, and withdrawing before a decision | Without them a waitlisted person could never get a seat. All are in `src/lib/domain/application-state.ts` and tested. | Easy |

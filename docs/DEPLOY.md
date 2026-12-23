@@ -2,11 +2,11 @@
 
 Plan for about two hours, plus up to a day of waiting for email DNS. Do the steps in order. Keep everything in **test mode** until the last section.
 
-This guide follows each provider's public documentation as of December 2026. Nobody has yet run it against real accounts, so expect small differences in button names. Please correct this file as you go.
+This guide follows each provider's public documentation as of December 2026. Nobody has yet run it against real accounts, so expect small differences in button names. The migrations have been rehearsed on a local Postgres set up with Supabase's roles. Please correct this file as you go.
 
 ## Before you start
 
-**Accounts:** GitHub, Vercel, Supabase, Resend, Razorpay, Cloudflare (optional, stops bots), Sentry (optional, reports errors), and a domain name.
+**Accounts:** GitHub, Vercel, Supabase, Cloudflare (free, for the bot check), Resend, Razorpay, Sentry (optional, reports errors), and a domain name.
 
 **Costs to agree first:**
 
@@ -22,35 +22,50 @@ Write secrets straight into Vercel's settings. Never put them in chat, a documen
 2. Press **Connect** and copy two addresses:
    - **Transaction pooler**, port 6543: for the running site
    - **Session pooler**, port 5432: for migrations and backups
-3. From your own machine, apply the schema and add the three draft events:
+3. From your own machine, apply the schema and add the three draft events. In Windows PowerShell:
 
-   ```bash
-   DATABASE_URL="<session pooler address>" pnpm db:migrate
-   DATABASE_URL="<session pooler address>" APP_ENV=production pnpm db:seed
-   DATABASE_URL="<session pooler address>" APP_ENV=production pnpm make-admin you@yourdomain
+   ```powershell
+   $env:DATABASE_URL = "<session pooler address>"
+   $env:APP_ENV = "production"
+   pnpm db:migrate
+   pnpm db:seed
    ```
 
-   In Windows PowerShell, set the value first with `$env:DATABASE_URL = "..."`, run the command, then close the window.
+   On a Mac or Linux, use `export DATABASE_URL="..."` and `export APP_ENV=production` instead. Close the window when you finish, so that later commands do not reach the live database.
 4. Turn off the **Data API** (Project Settings > API). The site never uses it, and the migration also removes its access to our tables.
 5. Storage: create a **private** bucket called `project-media`.
 
 ## 2. Site (Vercel)
 
-1. Push this repository to GitHub, then import it in Vercel.
-2. Add the environment variables below for **Production**. Each one is explained in `.env.example`.
+1. In Cloudflare, open **Turnstile** and add a widget for your domain and for `your-project.vercel.app`. Copy its two keys. Without them, the live site's RSVP, application, partner and sign-in forms refuse everybody.
+2. In Vercel, import the GitHub repository. Keep the settings it suggests.
+3. Add the environment variables below for **Production**. Each one is explained in `.env.example`. You can paste a whole `.env` file into the first box.
 
    | Variable | Value |
    | --- | --- |
    | `APP_ENV` | `production` |
-   | `SITE_URL` | `https://your-domain`, with no slash at the end |
+   | `SITE_URL` | `https://your-domain`. Until you have a domain, leave it out: the site uses its `vercel.app` address |
    | `APP_SECRET`, `CRON_SECRET` | Two different results of `openssl rand -base64 32` |
    | `DATABASE_URL` | The **transaction pooler** address |
+   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | The two keys from step 1 |
    | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Supabase > Project Settings > API Keys |
 
    Also set `ENABLE_EXPERIMENTAL_COREPACK` to `1`. It makes Vercel use the exact pnpm version named in `package.json`. In the first build log, check that the pnpm line says 12.
 
-3. For **Preview**, use `APP_ENV=preview` and a **second** Supabase project. Never point a preview at the live database.
-4. Deploy, then open `/api/health`. It should answer with `ok`.
+4. Deploy, then open `/api/health`. It should answer with `ok`. If it does not, open the project's **Logs** in Vercel: the site lists every setting it is missing when it starts.
+5. Make yourself the admin. In the PowerShell window from section 1:
+
+   ```powershell
+   $env:SITE_URL = "https://<the address Vercel gave you>"
+   pnpm make-admin you@yourdomain
+   ```
+
+   It prints a link that signs you in once, within 20 minutes. This works before email is set up. Keep the link to yourself.
+6. For **Preview**, use `APP_ENV=preview`, its own `APP_SECRET` and a **second** Supabase project. Never point a preview at the live database. If you do not need previews, leave their variables empty and they will not load.
+
+**If you forget a setting:** a hosted copy counts as the live site unless `APP_ENV` says `preview`. It never runs in development mode, so `/dev` stays closed. It also never uses the built-in signing secret.
+
+**To show the design before the accounts are ready:** set `APP_ENV=preview`. Search engines are kept out and forms work without the bot check. Deposits cannot be paid until you add Razorpay test keys. Use a database with no real people in it. To fill that database with sample data, run `pnpm db:seed:demo` with `APP_ENV` set to `preview`.
 
 ## 3. Domain
 
@@ -97,9 +112,8 @@ Check it after ten minutes: `select * from job_runs;` should show recent times. 
 
 People can always sign in by email link. To add buttons, open Supabase > Authentication > Providers and turn on Google, GitHub or both. Each page shows the callback address to give Google or GitHub. Then add `https://your-domain/auth/callback` under Authentication > URL Configuration > Redirect URLs.
 
-## 8. Bot check, rate limits, error reports (optional)
+## 8. Rate limits and error reports (optional)
 
-- **Cloudflare Turnstile:** add a widget for your domain and set both keys. The RSVP, application, partner and sign-in forms then check for bots.
 - **Upstash Redis:** set both values. Without them, limits are kept in Postgres.
 - **Sentry:** set `SENTRY_DSN`.
 
@@ -107,7 +121,7 @@ People can always sign in by email link. To add buttons, open Supabase > Authent
 
 - [ ] A lawyer has read `/privacy`, `/terms` and `/refunds`. The legal entity and grievance officer are named, and the draft label is gone.
 - [ ] A test RSVP reaches Gmail and Outlook, not the spam folder. A reply to it reaches you.
-- [ ] `/dev` shows "not found" on the live site.
+- [ ] `/dev` shows "not found" on the live site, and the RSVP form accepts you.
 - [ ] A volunteer's phone checks somebody in with aeroplane mode on, inside the basement.
 - [ ] You have restored one backup, as described below.
 
