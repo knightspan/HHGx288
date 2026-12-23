@@ -131,6 +131,9 @@ export async function announce(actor: Actor, eventId: string, v: { title: string
     const wanted = { everyone: ["confirmed", "checked_in", "waitlisted", "offered"], checked_in: ["checked_in"], confirmed: ["confirmed", "checked_in"], waitlisted: ["waitlisted", "offered"], crew: [] }[v.audience] as (typeof registrations.$inferSelect)["status"][];
     const ids = v.audience === "crew" ? await tx.selectDistinct({ id: eventRoles.profileId }).from(eventRoles).where(eq(eventRoles.eventId, eventId))
       : await tx.select({ id: registrations.profileId }).from(registrations).where(and(eq(registrations.eventId, eventId), inArray(registrations.status, wanted)));
+    /* At events with applications the waitlist and the unconfirmed seats live there. */
+    const more = ({ everyone: ["accepted", "waitlisted"], waitlisted: ["waitlisted"] } as Partial<Record<typeof v.audience, ("accepted" | "waitlisted")[]>>)[v.audience];
+    if (more) for (const x of await tx.select({ id: applications.profileId }).from(applications).where(and(eq(applications.eventId, eventId), inArray(applications.status, more)))) if (!ids.some((i) => i.id === x.id)) ids.push(x);
     for (const { id } of ids) await mailPerson(tx, e, id, "announcement", { to: `/events/${e.slug}/live`, vars: { title: v.title, body: v.body }, dedupeKey: `ann:${a!.id}:${id}` });
     return ids.length;
   });

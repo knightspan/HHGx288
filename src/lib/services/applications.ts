@@ -1,7 +1,7 @@
 import { and, asc, count, desc, eq, inArray, isNull, lt, notInArray, sql } from "drizzle-orm";
 import { asSystem, type Tx } from "../../db/client";
 import { applicationDecisions, applicationReviews, applications, eventRoles, payments, profiles, registrations, tickets } from "../../db/schema";
-import { type Actor, mustBePerson, mustBeStaff } from "../actor";
+import { type Actor, isStaff, mustBePerson, mustBeStaff } from "../actor";
 import { type ApplicationStatus, canMove, DECIDED, HOLDS_SEAT, StateError } from "../domain/application-state";
 import { entryOpen } from "../domain/event-state";
 import { NotAllowed, UserError } from "../errors";
@@ -185,16 +185,16 @@ export async function setWaiver(actor: Actor, eventId: string, applicationId: st
   });
 }
 
-/** Withdraw before confirming, or cancel after. Either way the seat moves on. */
+/** Withdraw before confirming, or cancel after. Either way the seat moves on. Organisers of the event can do it for somebody. */
 export async function leaveEvent(actor: Actor, applicationId: string) {
   const me = mustBePerson(actor);
   await asSystem(async (tx) => {
-    const [a] = await tx.select().from(applications).where(and(eq(applications.id, applicationId), eq(applications.profileId, me)));
-    if (!a) throw new NotAllowed();
+    const [a] = await tx.select().from(applications).where(eq(applications.id, applicationId));
+    if (!a || (a.profileId !== me && !isStaff(actor, a.eventId))) throw new NotAllowed();
     const e = await lockEvent(tx, a.eventId);
     await moveApplication(tx, a.id, a.status === "confirmed" ? "cancelled" : "withdrawn", actor);
     if (a.status === "confirmed") {
-      const [r] = await tx.update(registrations).set({ status: "cancelled", cancelledAt: new Date() }).where(and(eq(registrations.eventId, e.id), eq(registrations.profileId, me))).returning();
+      const [r] = await tx.update(registrations).set({ status: "cancelled", cancelledAt: new Date() }).where(and(eq(registrations.eventId, e.id), eq(registrations.profileId, a.profileId))).returning();
       if (r) await tx.update(tickets).set({ voidedAt: new Date() }).where(eq(tickets.registrationId, r.id));
       await tx.update(payments).set({ status: "refund_due", note: "cancelled before the event" }).where(and(eq(payments.applicationId, a.id), eq(payments.status, "paid")));
     }
